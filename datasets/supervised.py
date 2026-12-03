@@ -25,7 +25,7 @@ def golden():
     """Keep all six language versions of a passage in the same January split."""
     valid = HERE / "processed/valid/en-fr/fr_golden.jsonl"
     held = {
-        tuple(json.loads(line)["src_words"]) for line in valid.read_text().splitlines()
+        tuple(json.loads(line)["src_words"]) for line in valid.read_text(encoding="utf-8").splitlines()
     }
     with zipfile.ZipFile(RAW / "graca/golden_collection.zip") as z:
         texts = {}
@@ -69,7 +69,7 @@ def xlwa():
     for b in ("es", "it"):
         for original, split in [("test", "test"), ("dev", "valid"), ("train", "train")]:
             path = RAW / "xlwa" / b / (original + ".tsv")
-            for line in path.read_text().splitlines():
+            for line in path.read_text(encoding="utf-8").splitlines():
                 src, tgt, labels = line.split("\t")
                 links = [tuple(map(int, pair.split("-"))) for pair in labels.split()]
                 yield (
@@ -154,11 +154,11 @@ def kftt():
 def legacy():
     for split in ("train", "valid"):
         base = HERE / "processed" / split
-        for entry in json.loads((base / "manifest.json").read_text())["data"]:
+        for entry in json.loads((base / "manifest.json").read_text(encoding="utf-8"))["data"]:
             name = entry["name"]
             if name == "kftt" or name.endswith("_golden"):
                 continue
-            for line in (base / entry["rel_path"]).read_text().splitlines():
+            for line in (base / entry["rel_path"]).read_text(encoding="utf-8").splitlines():
                 row = json.loads(line)
                 if name == "hindi":
                     row["alignment"] = [p for p in row["alignment"] if -1 not in p]
@@ -214,7 +214,7 @@ def prepare(out):
             manifests[split].append(
                 dict(
                     name=name,
-                    rel_path=str(path),
+                    rel_path=path.as_posix(),
                     src_lang=a,
                     tgt_lang=b,
                     supervision=quality,

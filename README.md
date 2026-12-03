@@ -4,7 +4,18 @@ Helpful slides explaining the paper!: [BinaryAlign Slides](https://docs.google.c
 
 ## Prepare the multilingual data
 
-From the repository root, install the data dependencies and build the manifests.
+For the configured training run, run these commands from the repository root
+in your BinaryAlign training environment. The supervised download uses nine
+pinned inputs plus the January data already tracked in Git.
+
+```sh
+python datasets/download.py --only supervised
+python datasets/prepare.py --only supervised
+python -m binaryalign.train --config configs/train.yml
+```
+
+To also build the Tatoeba and DGT parallel-text collections, install the optional
+data dependencies and run the full pipeline.
 
 ```sh
 python -m pip install '.[data]'

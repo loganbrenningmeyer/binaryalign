@@ -22,7 +22,11 @@ def digest(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
+    selection = parser.add_mutually_exclusive_group()
+    selection.add_argument(
+        "--only", choices=["supervised"], help="Fetch only the inputs for word-alignment training"
+    )
+    selection.add_argument(
         "--refresh-tatoeba",
         action="store_true",
         help="Fetch a new weekly Tatoeba snapshot and update its local SHA-256 pins",
@@ -32,6 +36,9 @@ def main():
     pins = json.loads((HERE / "source_sha256.json").read_text())
     if set(urls) != set(pins):
         raise ValueError("Source URL and digest lists differ")
+
+    if args.only == "supervised":
+        urls = {name: url for name, url in urls.items() if not name.startswith(("tatoeba/", "dgt/"))}
 
     def fetch(name, root, refresh=False):
         path = root / name
