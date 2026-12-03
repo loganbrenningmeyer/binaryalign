@@ -39,6 +39,7 @@ data:
   valid_manifest: ./datasets/prepared/valid/bidirectional.json
   batch_size: 16
   alpha: 0.5
+  possible_links: positive  # positive or ignore
 
 # ====================
 # Logging Configuration

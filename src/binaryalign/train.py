@@ -127,7 +127,7 @@ def main():
     alpha = config.data.alpha
 
     # -- Create collator for DataLoader
-    collator = BinaryAlignCollator(tokenizer)
+    collator = BinaryAlignCollator(tokenizer, config.data.get("possible_links", "negative"))
 
     # -- Initialize Trainer w/ pre-training optimizer setup
     trainer = Trainer(

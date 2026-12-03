@@ -56,6 +56,10 @@ def main():
                     assert set(dataset.alignments[row_index]) == {
                         (j, i) for i, j in sure
                     }
+                    reverse_possible_only = dataset.possible_only[row_index]
+                    assert {(i, j) for i, js in reverse_possible_only.items() for j in js} == {
+                        (j, i) for i, j in possible - sure
+                    }
                     rows += 1
                     links += len(sure)
                     instances += len(src)

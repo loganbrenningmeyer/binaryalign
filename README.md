@@ -35,6 +35,14 @@ its paired shards stay together in both orientations. The branch training config
 bidirectional train and validation manifests and uses a new run directory.
 The config initializes from the Microsoft backbone. Training is a separate command.
 
+Set `data.possible_links` in `configs/train.yml` to `positive` (the branch default)
+to train on sure and possible links, or `ignore` to exclude possible-only links
+from the loss and validation metrics. Sure links are positive in both modes.
+The selection applies to both directions and training stages. Existing prepared
+files work directly. Older configs without the setting retain the historical
+`negative` treatment. For comparisons, use distinct run names and evaluate both
+checkpoints under the same scoring rule.
+
 - Padó–Lapata publishes 987 four-line English–German records, using ASCII
   transliterations in German. The importer expands the one-to-many BLINKER links
   and drops explicit NULL links. We split by a stable hash of English sentence

@@ -75,6 +75,8 @@ class Trainer:
 
                 # -- Perform training step
                 loss = self.train_step(batch)
+                if loss is None:
+                    continue
 
                 # -- Log batch loss / save checkpoint
                 self.log_loss(loss, self.global_step, "batch", stage)
@@ -93,6 +95,8 @@ class Trainer:
                 train_step += 1
 
             # -- Log epoch loss
+            if num_batches == 0:
+                raise ValueError("Training epoch contains no graded target tokens")
             epoch_loss /= num_batches
             self.log_loss(epoch_loss, self.global_step - 1, "epoch", stage)
             epoch += 1
@@ -119,7 +123,10 @@ class Trainer:
         # ----------
         loss_per_token = self.criterion(logits, labels)
         mask = target_mask & attention_mask.bool()
-        loss = loss_per_token[mask].mean()
+        graded_losses = loss_per_token[mask]
+        if graded_losses.numel() == 0:
+            return None
+        loss = graded_losses.mean()
 
         loss.backward()
         self.optimizer.step()
@@ -155,7 +162,10 @@ class Trainer:
             # ----------
             loss_per_token = self.criterion(logits, labels)
             mask = target_mask & attention_mask.bool()
-            loss = loss_per_token[mask].mean()
+            graded_losses = loss_per_token[mask]
+            if graded_losses.numel() == 0:
+                continue
+            loss = graded_losses.mean()
 
             valid_loss += loss.item()
             num_batches += 1
@@ -174,6 +184,8 @@ class Trainer:
             fn += int((~y_pred & y_true).sum().item())
             tn += int((~y_pred & ~y_true).sum().item())
 
+        if num_batches == 0:
+            raise ValueError("Validation set contains no graded target tokens")
         valid_loss /= num_batches
 
         eps = 1e-12    # avoid divide by 0

@@ -82,41 +82,41 @@ class BinaryAlignDataset(Dataset):
 
 
 class LanguagePairDataset(Dataset):
-    """
-
-    """
+    """Expose one marked source word per example, in either sentence direction."""
 
     def __init__(self, jsonl_path: str, reverse: bool=False):
-        # ----------
-        # Read language pair jsonl data
-        # ----------
-        data = self._parse_jsonl(jsonl_path)
-
-        self.src_sentences = data["src_sentences"]
-        self.tgt_sentences = data["tgt_sentences"]
-        self.alignments = data["alignments"]
-
-        if reverse:
-            self.src_sentences, self.tgt_sentences = self.tgt_sentences, self.src_sentences
-            self.alignments = [[(j, i) for i, j in pairs] for pairs in self.alignments]
-
-        # ----------
-        # Define all sentence / source word pairs
-        # ----------
+        self.src_sentences = []
+        self.tgt_sentences = []
+        self.alignments = []
+        self.aligned = []
+        self.possible_only = []
         self.instances = []
 
-        for sent_idx, source_sent in enumerate(self.src_sentences):
-            self.instances.extend([(sent_idx, src_idx) for src_idx in range(len(source_sent))])
+        with open(jsonl_path, encoding="utf-8") as records:
+            for sent_idx, line in enumerate(records):
+                row = json.loads(line)
+                src, tgt = row["src_words"], row["tgt_words"]
+                sure = row["alignment"]
+                possible = row.get("possible_alignment", [])
+                if reverse:
+                    src, tgt = tgt, src
+                    sure = [(j, i) for i, j in sure]
+                    possible = [(j, i) for i, j in possible]
 
-        # ----------
-        # Define src_idx -> tgt_idxs mapping
-        # ----------
-        self.aligned = []
-        for sent_pairs in self.alignments:
-            pairs = defaultdict(set)
-            for src_word_idx, tgt_word_idx in sent_pairs:
-                pairs[src_word_idx].add(tgt_word_idx)
-            self.aligned.append(pairs)
+                aligned = defaultdict(set)
+                for i, j in sure:
+                    aligned[i].add(j)
+                possible_only = defaultdict(set)
+                for i, j in possible:
+                    if j not in aligned.get(i, ()):
+                        possible_only[i].add(j)
+
+                self.src_sentences.append(src)
+                self.tgt_sentences.append(tgt)
+                self.alignments.append(sure)
+                self.aligned.append(aligned)
+                self.possible_only.append(possible_only)
+                self.instances.extend((sent_idx, i) for i in range(len(src)))
 
     def __getitem__(self, idx: int):
         sent_idx, src_idx = self.instances[idx]
@@ -130,25 +130,9 @@ class LanguagePairDataset(Dataset):
             "src_words": src_words,
             "tgt_words": tgt_words,
             "src_word_idx": src_idx,
-            "tgt_word_idxs": tgt_word_idxs
+            "tgt_word_idxs": tgt_word_idxs,
+            "possible_only_tgt_word_idxs": self.possible_only[sent_idx].get(src_idx, set()),
         }
 
     def __len__(self):
         return len(self.instances)
-
-    def _parse_jsonl(self, jsonl_path: str):
-        data = {
-            "src_sentences": [],
-            "tgt_sentences": [],
-            "alignments": []
-        }
-
-        with open(jsonl_path, "r", encoding="utf-8") as f:
-            for line in f:
-                line_data = json.loads(line)
-
-                data["src_sentences"].append(line_data["src_words"])
-                data["tgt_sentences"].append(line_data["tgt_words"])
-                data["alignments"].append(line_data["alignment"])
-
-        return data

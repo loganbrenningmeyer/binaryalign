@@ -4,20 +4,18 @@ from binaryalign.tokenization import BinaryAlignTokenizer
 
 
 class BinaryAlignCollator:
-    """
-    
-    
-    Parameters:
-    
-    """
-    def __init__(self, tokenizer: BinaryAlignTokenizer):
+    """Create token labels and the target mask used to grade those labels."""
+
+    def __init__(self, tokenizer: BinaryAlignTokenizer, possible_links: str = "negative"):
+        if possible_links not in ("positive", "ignore", "negative"):
+            raise ValueError("possible_links must be positive, ignore, or negative")
         self.tokenizer = tokenizer
+        self.possible_links = possible_links
 
     def __call__(self, batch: list[dict]):
         src_batch = [x["src_words"] for x in batch]
         tgt_batch = [x["tgt_words"] for x in batch]
         src_idxs = [x["src_word_idx"] for x in batch]
-        aligned_sets = [x["tgt_word_idxs"] for x in batch]
 
         # ----------
         # Encode marked source words / get target mask
@@ -34,16 +32,19 @@ class BinaryAlignCollator:
         # ----------
         labels = torch.zeros((B, L), dtype=torch.float32)
 
-        for b in range(B):
-            aligned_set = aligned_sets[b] # {aligned target word indices}
-            word_idxs = encoding.word_ids(b) # token -> word index
-
-            for l, word_idx in enumerate(word_idxs):
-                # ----------
-                # If target word is aligned and not None (pad), label = 1
-                # ----------
-                if tgt_mask[b, l] and (word_idx is not None) and (word_idx in aligned_set):
+        for b, example in enumerate(batch):
+            sure = example["tgt_word_idxs"]
+            possible_only = example.get("possible_only_tgt_word_idxs", ())
+            for l, word_idx in enumerate(encoding.word_ids(b)):
+                if word_idx is None or not tgt_mask[b, l]:
+                    continue
+                if word_idx in sure:
                     labels[b, l] = 1.0
+                elif word_idx in possible_only:
+                    if self.possible_links == "positive":
+                        labels[b, l] = 1.0
+                    elif self.possible_links == "ignore":
+                        tgt_mask[b, l] = False
 
         return {
             "input_ids": input_ids,
@@ -51,6 +52,3 @@ class BinaryAlignCollator:
             "target_mask": tgt_mask,
             "labels": labels
         }
-
-
-        
