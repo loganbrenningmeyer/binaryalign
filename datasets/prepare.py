@@ -243,8 +243,8 @@ def split_indices(n: int, val_frac: float = 0.1, seed: int = 42):
     return train_idx, val_idx
 
 
-def main():
-    root_dir = Path("./raw/")
+def prepare_legacy():
+    root_dir = Path(__file__).resolve().parent / "raw"
 
     all_data = {}
 
@@ -531,7 +531,7 @@ def main():
     # Create training / validation splits
     # ----------
     val_frac = 0.1
-    out_dir = Path("./processed")
+    out_dir = root_dir.parent / "processed"
 
     train_manifest = {"data": []}
     valid_manifest = {"data": []}
@@ -589,6 +589,58 @@ def main():
     os.makedirs(out_dir / "valid", exist_ok=True)
     with open(out_dir / "valid" / "manifest.json", "w", encoding="utf-8") as f:
         json.dump(valid_manifest, f, ensure_ascii=False, indent=4)
+
+
+def main():
+    import argparse
+    from tempfile import TemporaryDirectory
+    from supervised import prepare
+
+    parser = argparse.ArgumentParser(
+        description="Prepare word labels and directly paired text."
+    )
+    parser.add_argument(
+        "--only", choices=["supervised", "tatoeba", "dgt", "all"], default="all"
+    )
+    parser.add_argument(
+        "--legacy",
+        action="store_true",
+        help="Regenerate the original January files from their raw sources",
+    )
+    parser.add_argument("--workers", type=int, default=5)
+    args = parser.parse_args()
+    if args.legacy:
+        prepare_legacy()
+        return
+
+    here = Path(__file__).resolve().parent
+    out = here / "prepared"
+    out.mkdir(exist_ok=True)
+    with TemporaryDirectory(dir=out) as stage:
+        stage = Path(stage)
+        if args.only in ("all", "supervised"):
+            prepare(stage)
+        if args.only != "supervised":
+            from parallel import build_dgt, build_tatoeba
+
+            parallel = stage / "parallel"
+            parallel.mkdir()
+            for name in ("tatoeba", "dgt"):
+                if args.only in ("all", name):
+                    entries = (
+                        build_tatoeba(parallel)
+                        if name == "tatoeba"
+                        else build_dgt(parallel, here / "raw/.dgt-cache", args.workers)
+                    )
+                    (parallel / (name + ".json")).write_text(
+                        json.dumps(entries, indent=2) + "\n"
+                    )
+        # Publish validated files only after the selected preparation completes.
+        for source in sorted(stage.rglob("*"), key=lambda p: p.suffix == ".json"):
+            if source.is_file():
+                dest = out / source.relative_to(stage)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                os.replace(source, dest)
 
 
 if __name__ == "__main__":

@@ -6,3 +6,4 @@ binaryalign.egg-info/
 Icon?
 .DS_Store
 wandb/
+datasets/prepared/

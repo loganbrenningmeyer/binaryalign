@@ -2,7 +2,7 @@
 # Run Configuration
 # ====================
 run:
-  name: all_langs
+  name: multilingual_expanded
   runs_dir: ./runs
   resume:
     enable: 0
@@ -35,8 +35,8 @@ model:
 # ====================
 data:
   finetune_tgt_lang: null
-  train_manifest: ./datasets/processed/train/manifest.json
-  valid_manifest: ./datasets/processed/valid/manifest.json
+  train_manifest: ./datasets/prepared/train/bidirectional.json
+  valid_manifest: ./datasets/prepared/valid/bidirectional.json
   batch_size: 16
   alpha: 0.5
 

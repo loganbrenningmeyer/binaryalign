@@ -35,31 +35,19 @@ class BinaryAlignDataset(Dataset):
         self.datasets = []
         self.weights = []
 
+        # Keep both orientations of a held-out corpus in the same training stage.
+        paired_paths = {entry["rel_path"] for entry in manifest if entry.get("reverse")}
         for entry in manifest:
-            # -------------------------
-            # Finetuning: Use only finetune target language
-            # -------------------------
-            if is_finetune and entry["tgt_lang"] != finetune_tgt_lang:
-                continue
-            # -------------------------
-            # Pretraining:
-            # - finetune_tgt_lang == None: Use all languages
-            # - finetune_tgt_lang != None: Use all non-finetune languages
-            # -------------------------
-            elif not is_finetune and finetune_tgt_lang != None:
-                # -- All non-finetune languages
-                if entry["tgt_lang"] == finetune_tgt_lang:
+            if finetune_tgt_lang is not None:
+                matches_target = entry["tgt_lang"] == finetune_tgt_lang
+                if entry["rel_path"] in paired_paths:
+                    matches_target = finetune_tgt_lang in (entry["src_lang"], entry["tgt_lang"])
+                if matches_target != is_finetune:
                     continue
-            else:
-                # -- Dataset json path relative to manifest location
-                jsonl_path = Path(manifest_path).parent / entry["rel_path"]
-
-                ds = LanguagePairDataset(jsonl_path)
-                self.datasets.append(ds)
-
-                # -- Temperature-weighted size
-                weight = len(ds) ** alpha
-                self.weights.append(weight)
+            jsonl_path = Path(manifest_path).parent / entry["rel_path"]
+            ds = LanguagePairDataset(jsonl_path, reverse=entry.get("reverse", False))
+            self.datasets.append(ds)
+            self.weights.append(len(ds) ** alpha)
 
         # ----------
         # Deterministic sampling for validation
@@ -98,7 +86,7 @@ class LanguagePairDataset(Dataset):
 
     """
 
-    def __init__(self, jsonl_path: str):
+    def __init__(self, jsonl_path: str, reverse: bool=False):
         # ----------
         # Read language pair jsonl data
         # ----------
@@ -107,6 +95,10 @@ class LanguagePairDataset(Dataset):
         self.src_sentences = data["src_sentences"]
         self.tgt_sentences = data["tgt_sentences"]
         self.alignments = data["alignments"]
+
+        if reverse:
+            self.src_sentences, self.tgt_sentences = self.tgt_sentences, self.src_sentences
+            self.alignments = [[(j, i) for i, j in pairs] for pairs in self.alignments]
 
         # ----------
         # Define all sentence / source word pairs
