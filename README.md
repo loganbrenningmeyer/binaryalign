@@ -80,6 +80,26 @@ checkpoints under the same scoring rule.
   corpora retain their January source conventions and evaluation limitations.
   [KFTT](https://www.phontron.com/kftt/) · [Legacy sources](datasets/links.md)
 
+### Compare checkpoints and choose a cutoff
+
+From the repo root in the training environment, pass the paths to the deployed
+and candidate checkpoints. With the prepared validation split and both training
+manifests present, run:
+
+```sh
+python -m pip install matplotlib
+python scripts/compare_checkpoints.py --current path/to/current.ckpt --candidate path/to/candidate.ckpt
+```
+
+The script runs each model once over validation, then scores 33 cutoffs including
+0.025 and 0.5. It writes two PNG plots, per-direction scores in `scores.csv`,
+and a recommendation in `runs/checkpoint-comparison/report.md`. The recommendation
+maximizes average word-link F1 across labeled Babeling directions after excluding
+exact text pairs found in either training set. Ties favor higher precision, then
+a higher cutoff. The report also compares exact multiword and blank highlights
+and gives full-validation subtoken F1 at 0.5 for comparison with W&B.
+Pass `--output` for a separate results directory or `--cutoffs` for a custom grid.
+
 ### Text available for word annotation
 
 `datasets/prepared/parallel/{tatoeba,dgt}.json` describe the Parquet files
