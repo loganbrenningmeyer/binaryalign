@@ -80,6 +80,17 @@ checkpoints under the same scoring rule.
   corpora retain their January source conventions and evaluation limitations.
   [KFTT](https://www.phontron.com/kftt/) · [Legacy sources](datasets/links.md)
 
+### Run the Babeling reader comparison in WSL
+
+Run `bash scripts/compare_reader.sh` in the Linux training environment. It uses
+the current and candidate 50,000-step checkpoints, installs the reader dependencies,
+and writes `runs/reader-comparison-output/report.md`. To use different checkpoints,
+pass their WSL paths in order, current then candidate. For example:
+
+```bash
+bash scripts/compare_reader.sh "/mnt/c/models/current.ckpt" "/mnt/c/models/candidate.ckpt"
+```
+
 ### Compare checkpoints and choose a cutoff
 
 From the repo root in the training environment, pass the paths to the deployed
