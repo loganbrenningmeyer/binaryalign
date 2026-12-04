@@ -54,3 +54,46 @@ The example loads epoch 1 and writes English–French word links under
 the epoch you want to evaluate. Omitting `inference.threshold` uses its
 validation cutoff. The inference command uses the trained student alone.
 The same student works with `BinaryAlign.align_text_pair` for page input.
+
+## Sweep student distillation weights in WSL
+
+From the checkout in the Linux training environment, install the reporting
+dependencies, sign in to W&B, and launch the sequential sweep:
+
+```bash
+python -m pip install -e '.[sweep]'
+wandb login
+bash scripts/student_sweep.sh
+```
+
+By default the launcher uses the January `all_langs` checkpoint from
+`configs/student.yml` and logs to the `binaryalign` W&B project. For a checkpoint
+on your Windows drive, pass its WSL path, for example
+`--teacher-checkpoint "/mnt/c/models/model-pretrain-step50000.ckpt"`.
+Use `--entity` and `--project` to select a W&B destination. Use `--output`
+to choose the directory for checkpoints, the shared teacher cache and reports.
+Budget around 45 GiB of free disk for up to 14 resumable checkpoints plus cache
+and temporary files. The script uses the active Python interpreter. Set
+`BINARYALIGN_PYTHON` to override it.
+
+Runs use weights 0, 0.25, 0.5 and 0.75 in order. Each starts from the same
+teacher backbone and seed, with a new 128-dimensional head, batch size 8,
+backbone LR 1e-5 and head LR 2e-4. Each gets three epochs. If the overall
+winner peaks strictly at epoch three, it resumes for two additional epochs.
+Rerun the same command after an interruption to reuse completed epochs and
+the cache. Each weight has its own W&B run in the same group.
+
+Selection uses a single cutoff per checkpoint and the mean word-link F1
+over the 16 directions of the original multilingual validation split. Exact
+training-pair matches are excluded before both orientations are evaluated.
+The historical full-split score uses the same selected cutoff. Ties between
+cutoffs favor the higher cutoff. Checkpoint ties favor the earlier epoch,
+then the lower teacher weight.
+
+Open `runs/all-langs-student-sweep/report.md` or the group's
+`sweep-comparison` W&B run for the winner, teacher comparison, cutoff curves,
+per-direction F1 and warm CPU/CUDA page timings. Timings use the local
+BinaryAlign sentence inference API on the same presegmented English–French
+pages for both models. CUDA is measured when visible to Linux PyTorch.
+`results.json` contains the individual timing samples, hardware information
+and all score curves. The reported quality is validation performance.

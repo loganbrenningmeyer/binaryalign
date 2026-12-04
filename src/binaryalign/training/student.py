@@ -139,7 +139,7 @@ def save_epoch(path, state):
         temp_path.unlink(missing_ok=True)
 
 
-def train_student(config):
+def train_student(config, *, evaluate_epoch=None, log_metrics=None):
     run, options = config.run, config.train
     tconfig = config.model
     sizes = (
@@ -221,11 +221,14 @@ def train_student(config):
     # Load sentence pairs and open the matching teacher-score cache
     # ----------
     rows = sentence_pairs(config.data.train_manifest, config.data.add_reverse)
-    validation = sentence_pairs(config.data.valid_manifest, config.data.add_reverse)
     loader_args = {"batch_size": options.batch_size, "collate_fn": list}
-    valid_loader = DataLoader(validation, **loader_args)
+    if evaluate_epoch is None:
+        validation = sentence_pairs(config.data.valid_manifest, config.data.add_reverse)
+        valid_loader = DataLoader(validation, **loader_args)
 
-    with closing(sqlite3.connect(train_dir / f"teacher-{cache_id}.sqlite")) as db:
+    cache_dir = Path(run.get("cache_dir", train_dir))
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    with closing(sqlite3.connect(cache_dir / f"teacher-{cache_id}.sqlite")) as db:
         cache = ScoreCache(db, teacher, tokenizer, options.teacher_batch_size)
 
         for epoch in range(first_epoch, options.epochs + 1):
@@ -233,6 +236,7 @@ def train_student(config):
             student.train()
             loader = DataLoader(rows, shuffle=True, **loader_args)
             total_loss, updates = 0.0, 0
+            epoch_start = (epoch - 1) * len(loader)
 
             # ----------
             # Fine-tune the backbone and word-pair head together
@@ -258,6 +262,11 @@ def train_student(config):
                 updates += 1
 
                 if updates % 100 == 0:
+                    if log_metrics:
+                        log_metrics(
+                            {"train/mean_loss": total_loss / updates},
+                            epoch_start + updates,
+                        )
                     print(
                         f"Epoch {epoch} | batch {updates}/{len(loader)} | mean loss {total_loss / updates:.4f}",
                         flush=True,
@@ -269,13 +278,18 @@ def train_student(config):
             # ----------
             # Calibrate the link threshold and save a resumable checkpoint
             # ----------
-            f1, threshold = validate(
-                student,
-                tokenizer,
-                valid_loader,
-                config.data.possible_links,
-                options.thresholds,
-            )
+            evaluation = {}
+            if evaluate_epoch:
+                evaluation = evaluate_epoch(student, tokenizer)
+                f1, threshold = evaluation["macro_f1"], evaluation["cutoff"]
+            else:
+                f1, threshold = validate(
+                    student,
+                    tokenizer,
+                    valid_loader,
+                    config.data.possible_links,
+                    options.thresholds,
+                )
             save_epoch(
                 checkpoints / f"student-epoch-{epoch}.ckpt",
                 {
@@ -287,8 +301,20 @@ def train_student(config):
                     "teacher_cache_id": cache_id,
                     "threshold": threshold,
                     "validation_f1": f1,
+                    "evaluation": evaluation,
+                    "train_loss": total_loss / updates,
                 },
             )
+            if log_metrics:
+                log_metrics(
+                    {
+                        "epoch": epoch,
+                        "validation/f1": f1,
+                        "validation/cutoff": threshold,
+                        "train/epoch_loss": total_loss / updates,
+                    },
+                    epoch * len(loader),
+                )
             print(
                 f"Epoch {epoch} | loss {total_loss / updates:.4f} | validation link F1 {f1:.4f} "
                 f"| threshold {threshold}",

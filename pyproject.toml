@@ -23,3 +23,6 @@ dependencies = [
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[project.optional-dependencies]
+sweep = ["wandb>=0.19", "matplotlib>=3.7", "filelock>=3"]
