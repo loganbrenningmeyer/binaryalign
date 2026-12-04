@@ -97,3 +97,42 @@ BinaryAlign sentence inference API on the same presegmented English–French
 pages for both models. CUDA is measured when visible to Linux PyTorch.
 `results.json` contains the individual timing samples, hardware information
 and all score curves. The reported quality is validation performance.
+
+## Compare the January and multilingual-expanded students in WSL
+
+Use the same WSL environment as the original sweep. Keep the completed sweep
+directories and their epoch checkpoints. The expanded launcher uses the same
+student training data, weight grid, seed and learning rates as the January
+launcher. It initializes the backbone and distills targets from
+`runs/multilingual_expanded/training/checkpoints/model-pretrain-step50000.ckpt`.
+Set `--teacher-checkpoint PATH` if needed.
+
+```bash
+bash scripts/student_sweep_expanded.sh
+# After both sweeps finish
+bash scripts/compare_student_sweeps.sh
+```
+
+Both commands need the expanded teacher's actual training manifest and its
+JSONL shards. The default is `datasets/prepared/train/bidirectional.json`
+from the expanded data preparation run. If it lives in a different checkout,
+export `EXPANDED_TRAIN_MANIFEST` with its absolute WSL path before running
+both commands.
+
+The comparison reads `runs/all-langs-student-sweep` and
+`runs/expanded-student-sweep`. To compare different directories, pass
+`--original PATH --expanded PATH`. It reloads every saved epoch and both
+teachers, checks each checkpoint's teacher fingerprint, and picks each
+checkpoint's global cutoff on the same original multilingual validation
+split. Exact training-pair matches from either family are excluded. The
+ranking uses mean word-link F1 over language directions. Student ties favor
+an earlier epoch, then lower distillation weight. A student wins an exact
+quality tie against a teacher. CPU and available CUDA timings compare both
+teachers and the two family-winning students on identical presegmented pages.
+
+Open `runs/student-family-comparison/report.md` or the
+`student-family-comparison` analysis run in W&B. The report names the
+highest-validation-F1 model and the best one-pass student. The CSV ranks
+can be reproduced from the per-epoch scores; `comparison.json` includes the
+per-direction curves, overlap counts and timing samples. These results
+support model selection on the shared validation set.

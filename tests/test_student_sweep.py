@@ -35,3 +35,25 @@ class MultilingualSelectionTests(unittest.TestCase):
         self.assertEqual(result["cutoff"], 0.5)
         self.assertEqual(result["directions"]["filtered"]["fr-en"], [0.0, 0.0, 0.0])
         self.assertAlmostEqual(result["directions"]["historical"]["fr-en"][1], 2 / 3)
+
+    def test_shared_filter_excludes_either_teacher_before_reversing(self):
+        from binaryalign.training.sweep_eval import validation_rows
+
+        def row(word):
+            return {"src_words": [word], "tgt_words": ["mot"], "alignment": [[0, 0]]}
+
+        shard = {"src_lang": "en", "tgt_lang": "fr"}
+        contents = {
+            "original": ["one"],
+            "expanded": ["two"],
+            "valid": ["one", "two", "three"],
+        }
+        with patch(
+            "binaryalign.training.sweep_eval.manifest_rows",
+            side_effect=lambda name: [(shard, row(w)) for w in contents[name]],
+        ):
+            rows, audit = validation_rows("original", "valid", ["expanded"])
+        self.assertEqual(audit["en-fr"], {"original": 3, "excluded": 2, "retained": 1})
+        self.assertEqual(
+            [r["direction"] for r in rows if not r["overlap"]], ["en-fr", "fr-en"]
+        )

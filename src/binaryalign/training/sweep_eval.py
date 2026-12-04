@@ -31,8 +31,10 @@ def manifest_rows(path):
                     yield shard, row
 
 
-def validation_rows(train_manifest, valid_manifest):
-    seen = {pair_key(row) for _, row in manifest_rows(train_manifest)}
+def validation_rows(train_manifest, valid_manifest, extra_train_manifests=()):
+    seen = set()
+    for path in (train_manifest, *extra_train_manifests):
+        seen.update(pair_key(row) for _, row in manifest_rows(path))
     rows, totals, removed = [], Counter(), Counter()
 
     for shard, row in manifest_rows(valid_manifest):

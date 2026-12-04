@@ -69,6 +69,13 @@ def experiment_id(config, output, project, entity):
             for block in iter(lambda: stream.read(8 << 20), b""):
                 digest.update(block)
 
+    for manifest in config.data.get("extra_train_manifests", []):
+        path = Path(manifest)
+        digest.update(path.read_bytes())
+        shards = {entry["rel_path"] for entry in json.loads(path.read_text())["data"]}
+        for shard in sorted(shards):
+            digest.update((path.parent / shard).read_bytes())
+
     identity = output / "experiment.json"
     if identity.exists():
         saved = json.loads(identity.read_text())
@@ -314,6 +321,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/student.yml")
     parser.add_argument("--teacher-checkpoint")
+    parser.add_argument("--exclude-train-manifest", action="append", default=[])
     parser.add_argument(
         "--output", type=Path, default=Path("runs/all-langs-student-sweep")
     )
@@ -330,6 +338,8 @@ def main():
     config = OmegaConf.load(args.config)
     config.run.runs_dir = str(output)
     config.run.cache_dir = str(output / "teacher-cache")
+    if args.exclude_train_manifest:
+        config.data.extra_train_manifests = args.exclude_train_manifest
     if args.teacher_checkpoint:
         config.run.teacher_checkpoint = args.teacher_checkpoint
     config.train.update(dict(epochs=3, batch_size=8, backbone_lr=1e-5, head_lr=2e-4))
@@ -347,7 +357,9 @@ def main():
             project=args.project, entity=args.entity, group=group, dir=str(output)
         )
         rows, audit = validation_rows(
-            config.data.train_manifest, config.data.valid_manifest
+            config.data.train_manifest,
+            config.data.valid_manifest,
+            config.data.get("extra_train_manifests", []),
         )
         save_json(output / "overlap.json", audit)
         candidates = []
