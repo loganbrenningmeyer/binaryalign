@@ -1,6 +1,6 @@
 from collections import defaultdict
 
-from binaryalign.models import BinaryAlignModel
+from binaryalign.models import BinaryAlignModel, WordPairStudent
 from binaryalign.tokenization import BinaryAlignTokenizer, Segmenter
 from binaryalign.inference.types import AlignmentData
 
@@ -8,7 +8,7 @@ from binaryalign.inference.types import AlignmentData
 class BinaryAlign:
     def __init__(
         self,
-        model: BinaryAlignModel,
+        model: BinaryAlignModel | WordPairStudent,
         tokenizer: BinaryAlignTokenizer,
     ):
         self.model = model
@@ -26,6 +26,9 @@ class BinaryAlign:
         Returns:
 
         """
+        if isinstance(self.model, WordPairStudent):
+            return self.model.links(self.tokenizer, src_words, tgt_words, threshold)
+
         # -------------------------
         # Create inputs for BinaryAlignModel
         # -------------------------

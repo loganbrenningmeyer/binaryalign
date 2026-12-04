@@ -1,0 +1,40 @@
+# ====================
+# Run Configuration
+# ====================
+run:
+  name: word_pair_student
+  runs_dir: ./runs
+  teacher_checkpoint: ./runs/all_langs/training/checkpoints/model-pretrain-step50000.ckpt
+  resume: null  # path to a completed student epoch checkpoint
+  device: auto  # CUDA when available, otherwise CPU
+  seed: 17
+
+# ====================
+# Student Architecture
+# ====================
+model:
+  architecture: word_pair_student
+  backbone: microsoft/mdeberta-v3-base
+  max_length: 256
+  projection_dim: 128
+
+# ====================
+# Sentence-pair Data
+# ====================
+data:
+  train_manifest: ./datasets/processed/train/manifest.json
+  valid_manifest: ./datasets/processed/valid/manifest.json
+  add_reverse: true  # set false for manifests that already include both directions
+  possible_links: ignore  # positive, negative, or ignore (possible-only links)
+
+# ====================
+# Distillation and Validation
+# ====================
+train:
+  epochs: 5
+  batch_size: 4  # sentence pairs
+  teacher_batch_size: 16  # marked words
+  backbone_lr: 0.00002
+  head_lr: 0.0002
+  teacher_weight: 0.5
+  thresholds: [0.025, 0.05, 0.1, 0.2, 0.3, 0.5, 0.7]

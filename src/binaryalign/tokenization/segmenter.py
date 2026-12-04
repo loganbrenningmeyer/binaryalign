@@ -187,6 +187,38 @@ class Segmenter:
 
         return par_sent_words
 
+    def get_token_spaces(self, text: str, tokens: list[str]) -> list[str]:
+        """Recover the trailing whitespace of each word from the original page."""
+        spaces = [""] * len(tokens)
+        cursor = 0
+        previous = None
+
+        for index, token in enumerate(tokens):
+            # -- Sentence splitting normalizes spaced ellipses and nonbreaking spaces
+            if token == "...":
+                match = re.compile(r"\.\s*\.(?:\s*\.)?").search(text, cursor)
+            elif token.isspace():
+                pattern = re.escape(token).replace(r"\ ", "[ \u00a0]")
+                match = re.compile(pattern).search(text, cursor)
+            else:
+                match = re.compile(re.escape(token)).search(text, cursor)
+
+            if match is None:
+                continue
+
+            # -- Only whitespace between the previous word and this word belongs
+            #    to the previous word. Page alignment can skip unmatched sentences.
+            if previous is not None:
+                spaces[previous] = re.match(r"\s*", text[cursor:match.start()]).group()
+
+            cursor = match.end()
+            previous = index
+
+        if previous is not None:
+            spaces[previous] = re.match(r"\s*", text[cursor:]).group()
+
+        return spaces
+
     def split_pages(self, text: str, max_chars: int=2500) -> list[str]:
         """ """
         # -------------------------

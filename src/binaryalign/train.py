@@ -1,7 +1,6 @@
 import os
 from pathlib import Path
 import argparse
-import wandb
 import torch
 import torch.optim as optim
 from torch.utils.data import DataLoader
@@ -11,7 +10,6 @@ from omegaconf import OmegaConf, DictConfig
 from binaryalign.models import BinaryAlignClassifier, BinaryAlignModel, load_backbone
 from binaryalign.data import BinaryAlignDataset, BinaryAlignCollator
 from binaryalign.tokenization import BinaryAlignTokenizer
-from binaryalign.training.trainer import Trainer
 
 
 def load_config(config_path: str) -> DictConfig:
@@ -25,6 +23,7 @@ def init_wandb(run_name: str):
     """
     Initializes wandb for logging, runs in offline mode on failure  
     """
+    import wandb
     try:
         wandb.init(
             name=run_name,
@@ -49,6 +48,13 @@ def main():
     args = parser.parse_args()
 
     config = load_config(args.config)
+
+    # -- The optional student trains on full sentence-pair alignment matrices
+    if config.model.get("architecture") == "word_pair_student":
+        from binaryalign.training.student import train_student
+
+        train_student(config)
+        return
 
     # ---------
     # Create Training Dirs / Save Config
@@ -130,6 +136,8 @@ def main():
     collator = BinaryAlignCollator(tokenizer)
 
     # -- Initialize Trainer w/ pre-training optimizer setup
+    from binaryalign.training.trainer import Trainer
+
     trainer = Trainer(
         model=model,
         optimizer=optimizer,

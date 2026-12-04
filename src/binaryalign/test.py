@@ -6,6 +6,7 @@ import spacy
 import torch
 from omegaconf import OmegaConf, DictConfig
 
+from binaryalign.models.student import WordPairStudent, checkpoint_backbone
 from binaryalign.models import BinaryAlignClassifier, BinaryAlignModel, load_backbone
 from binaryalign.tokenization import BinaryAlignTokenizer
 from binaryalign.inference.align import BinaryAlign
@@ -48,22 +49,27 @@ def main():
     tokenizer = BinaryAlignTokenizer(
         model_name=train_config.model.backbone, max_length=train_config.model.max_length
     )
-    backbone = load_backbone(train_config.model.backbone, tokenizer.vocab_size)
 
     # ----------
     # Load BinaryAlignModel checkpoint
     # ----------
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    hidden_dim = backbone.config.hidden_size
-
-    classifier = BinaryAlignClassifier(hidden_dim)
-    model = BinaryAlignModel(backbone, classifier)
 
     ckpt_path = train_dir / "checkpoints" / test_config.run.checkpoint
     ckpt = torch.load(ckpt_path, map_location="cpu")
 
+    # -- Student checkpoints specify their word-pair head width
+    if ckpt.get("architecture") == "word_pair_student":
+        backbone = checkpoint_backbone(train_config.model.backbone, tokenizer.vocab_size)
+        model = WordPairStudent(backbone, ckpt["projection_dim"])
+    else:
+        backbone = load_backbone(train_config.model.backbone, tokenizer.vocab_size)
+        model = BinaryAlignModel(backbone, BinaryAlignClassifier(backbone.config.hidden_size))
+
     model.load_state_dict(ckpt["model"])
     model.to(device)
+    default_threshold = ckpt.get("threshold", 0.5)
+    del ckpt
     model.eval()
 
     # ----------
@@ -78,7 +84,7 @@ def main():
     # ----------
     # Run inference on test samples
     # ----------
-    threshold = test_config.inference.threshold
+    threshold = test_config.inference.get("threshold", default_threshold)
 
     src_sentences = test_config.inference.src.sentences
     tgt_sentences = test_config.inference.tgt.sentences

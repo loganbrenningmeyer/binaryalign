@@ -1,0 +1,13 @@
+run:
+  name: student_en_fr
+  run_dir: ./runs/word_pair_student
+  checkpoint: student-epoch-1.ckpt
+
+inference:
+  # -- Omit threshold to use the cutoff selected on validation for this epoch
+  src:
+    lang: en
+    sentences: ["Birds sing.", "Where is the train station?"]
+  tgt:
+    lang: fr
+    sentences: ["Les oiseaux chantent.", "Où est la gare ?"]
