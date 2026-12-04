@@ -1,10 +1,11 @@
 """Sentence-level supervised training with cached marked-word teacher targets."""
 
+import hashlib
 import json
 import os
 import sqlite3
 import tempfile
-from contextlib import closing
+from contextlib import closing, nullcontext
 from copy import deepcopy
 from pathlib import Path
 
@@ -13,7 +14,12 @@ from omegaconf import OmegaConf
 from torch.nn import functional as F
 from torch.utils.data import DataLoader
 
-from binaryalign.models import BinaryAlignClassifier, BinaryAlignModel, WordPairStudent
+from binaryalign.models import (
+    BinaryAlignClassifier,
+    BinaryAlignModel,
+    WordPairStudent,
+    load_backbone,
+)
 from binaryalign.models.student import checkpoint_backbone, encode_pairs
 from binaryalign.tokenization import BinaryAlignTokenizer
 from binaryalign.training.teacher_scores import ScoreCache, cache_fingerprint
@@ -165,25 +171,50 @@ def train_student(config, *, evaluate_epoch=None, log_metrics=None):
         device = "cuda" if torch.cuda.is_available() else "cpu"
 
     # ----------
-    # Load the marked-word teacher, then copy its backbone into the student
+    # Initialize the encoder from pretrained weights or the marked-word teacher
     # ----------
     torch.manual_seed(run.seed)
     tokenizer = BinaryAlignTokenizer(tconfig.backbone, tconfig.max_length)
-    backbone = checkpoint_backbone(tconfig.backbone, tokenizer.vocab_size)
-    teacher = BinaryAlignModel(
-        backbone, BinaryAlignClassifier(backbone.config.hidden_size)
-    )
-    teacher.load_state_dict(
-        torch.load(run.teacher_checkpoint, map_location="cpu", weights_only=True)[
-            "model"
-        ]
-    )
+    initialization = run.get("initialization", "teacher")
+    teacher = None
+    if initialization == "pretrained":
+        if options.teacher_weight != 0:
+            raise ValueError(
+                "Direct pretrained initialization requires teacher_weight=0"
+            )
+        backbone = load_backbone(tconfig.backbone, tokenizer.vocab_size)
+        # -- Identify the tokenizer and pretrained revision for epoch-boundary resume.
+        identity = (
+            tconfig.backbone,
+            getattr(backbone.config, "_commit_hash", None),
+            tokenizer.max_length,
+            tokenizer.tokenizer.backend_tokenizer.to_str(),
+        )
+        cache_id = (
+            "pretrained-" + hashlib.sha256(json.dumps(identity).encode()).hexdigest()
+        )
+    elif initialization == "teacher":
+        backbone = checkpoint_backbone(tconfig.backbone, tokenizer.vocab_size)
+        teacher = BinaryAlignModel(
+            backbone, BinaryAlignClassifier(backbone.config.hidden_size)
+        )
+        teacher.load_state_dict(
+            torch.load(run.teacher_checkpoint, map_location="cpu", weights_only=True)[
+                "model"
+            ]
+        )
+        cache_id = cache_fingerprint(run.teacher_checkpoint, tokenizer)
+        if options.teacher_weight:
+            teacher.requires_grad_(False).eval()
+            backbone = deepcopy(backbone).requires_grad_(True)
+            teacher.to(device)
+        else:
+            # -- Gold-only training needs only the checkpoint's backbone.
+            teacher = None
+    else:
+        raise ValueError(f"Unknown student initialization: {initialization}")
 
-    teacher.requires_grad_(False).eval()
-    student = WordPairStudent(
-        deepcopy(backbone).requires_grad_(True), tconfig.projection_dim
-    ).to(device)
-    teacher.to(device)
+    student = WordPairStudent(backbone, tconfig.projection_dim).to(device)
 
     # -- Give the newly initialized head its own learning rate
     optimizer = torch.optim.AdamW(
@@ -192,8 +223,6 @@ def train_student(config, *, evaluate_epoch=None, log_metrics=None):
             {"params": student.head.parameters(), "lr": options.head_lr},
         ]
     )
-
-    cache_id = cache_fingerprint(run.teacher_checkpoint, tokenizer)
 
     # ----------
     # Restore the student and optimizer at an epoch boundary
@@ -226,10 +255,18 @@ def train_student(config, *, evaluate_epoch=None, log_metrics=None):
         validation = sentence_pairs(config.data.valid_manifest, config.data.add_reverse)
         valid_loader = DataLoader(validation, **loader_args)
 
-    cache_dir = Path(run.get("cache_dir", train_dir))
-    cache_dir.mkdir(parents=True, exist_ok=True)
-    with closing(sqlite3.connect(cache_dir / f"teacher-{cache_id}.sqlite")) as db:
-        cache = ScoreCache(db, teacher, tokenizer, options.teacher_batch_size)
+    connection = nullcontext(None)
+    if teacher is not None:
+        cache_dir = Path(run.get("cache_dir", train_dir))
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        connection = closing(sqlite3.connect(cache_dir / f"teacher-{cache_id}.sqlite"))
+
+    with connection as db:
+        cache = (
+            ScoreCache(db, teacher, tokenizer, options.teacher_batch_size)
+            if db is not None
+            else None
+        )
 
         for epoch in range(first_epoch, options.epochs + 1):
             torch.manual_seed(run.seed + epoch)
@@ -243,7 +280,7 @@ def train_student(config, *, evaluate_epoch=None, log_metrics=None):
             # ----------
             for batch in loader:
                 optimizer.zero_grad(set_to_none=True)
-                with db:
+                with db if db is not None else nullcontext():
                     loss = train_batch(
                         student,
                         tokenizer,
@@ -299,6 +336,7 @@ def train_student(config, *, evaluate_epoch=None, log_metrics=None):
                     "optimizer": optimizer.state_dict(),
                     "epoch": epoch,
                     "teacher_cache_id": cache_id,
+                    "initialization": initialization,
                     "threshold": threshold,
                     "validation_f1": f1,
                     "evaluation": evaluation,

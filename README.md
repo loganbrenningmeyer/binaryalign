@@ -136,3 +136,52 @@ highest-validation-F1 model and the best one-pass student. The CSV ranks
 can be reproduced from the per-epoch scores; `comparison.json` includes the
 per-direction curves, overlap counts and timing samples. These results
 support model selection on the shared validation set.
+
+## Run the student initialization × training data experiment in WSL
+
+```bash
+bash scripts/student_2x2.sh
+```
+
+Use the same environment and W&B login as the student sweeps. The launcher
+runs A then B directly from pretrained multilingual mDeBERTa with a new
+word-pair head. It then completes both teacher-initialized controls and
+compares all four. Every cell trains on annotated word links at teacher
+weight zero. The expanded manifest includes gold and silver annotations.
+
+| Cell | Initial encoder | Student training manifest |
+|---|---|---|
+| A | Pretrained mDeBERTa | Original |
+| B | Pretrained mDeBERTa | Expanded |
+| C | Expanded teacher | Expanded |
+| D | Expanded teacher | Original |
+
+The default budget is five epochs per cell, batch size 8, backbone LR 1e-5,
+head LR 2e-4 and width 128. A and B use the Hugging Face pretrained weights
+and tokenizer. The complete experiment also needs the expanded teacher
+checkpoint and the prepared training data. Override their locations with
+`--teacher-checkpoint PATH` and `--expanded-manifest PATH`. Use the
+stored-order `datasets/prepared/train/manifest.json`; the loader adds
+both directions. The original split comes from `configs/student.yml`.
+
+For D, the launcher reuses compatible weight-zero epochs under
+`runs/expanded-student-sweep` and continues from the optimizer checkpoint
+to the same epoch budget. It writes new epochs under `runs/student-2x2`.
+Keep the original sweep checkpoints available for later comparisons.
+Use `--expanded-sweep PATH` for another location or `--no-reuse` to
+start D locally in a fresh output directory. If there is no previous
+expanded sweep, D runs from epoch one. Allow roughly 65 GiB of free space
+for a fresh five-epoch experiment in addition to earlier sweeps.
+
+Rerun the command to resume from completed epochs. To extend all cells,
+increase `--epochs`. The same output directory is bound to the teacher,
+data and recipe. The comparison recalibrates every epoch's cutoff and
+selects by validation macro F1 across 16 directions on the common split,
+excluding exact overlaps with either training corpus.
+
+Results appear in `runs/student-2x2/report.md` and the W&B
+`2x2-comparison` run. The folder includes learning curves, per-direction
+plots, epoch scores, cutoff curves, overlap counts and the winning
+checkpoint path. Epoch budgets match within each dataset. Expanded epochs
+contain more optimizer batches; `epochs.csv` includes the batch counts.
+Teacher pretraining is an additional, prior training cost.

@@ -1,5 +1,6 @@
 """Regression tests for word pooling, truncation and teacher distillation."""
 
+import json
 import sqlite3
 import tempfile
 import unittest
@@ -10,13 +11,14 @@ from unittest.mock import patch
 import numpy as np
 import spacy
 import torch
+from omegaconf import OmegaConf
 from transformers import BertConfig, BertModel, BertTokenizerFast
 
 from binaryalign.inference.align import BinaryAlign
 from binaryalign.models import BinaryAlignClassifier, BinaryAlignModel, WordPairStudent
 from binaryalign.models.student import encode_pairs, pool_words
 from binaryalign.tokenization import BinaryAlignTokenizer, Segmenter
-from binaryalign.training.student import gold_targets, train_batch
+from binaryalign.training.student import gold_targets, train_batch, train_student
 from binaryalign.training.teacher_scores import ScoreCache, teacher_scores
 
 
@@ -124,3 +126,43 @@ class StudentTests(unittest.TestCase):
         self.assertIsNotNone(student.head.source_projection.weight.grad)
         self.assertIsNotNone(student.backbone.embeddings.word_embeddings.weight.grad)
         self.assertTrue(all(p.grad is None for p in teacher.parameters()))
+
+    def test_direct_training_loads_pretrained_backbone_without_teacher(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            backbone = BertModel(self.config)
+            backbone.save_pretrained(root)
+            self.tokenizer.tokenizer.save_pretrained(root)
+            row = {"src_words": ["bird"], "tgt_words": ["sing"], "alignment": [[0, 0]]}
+            (root / "data.jsonl").write_text(json.dumps(row))
+            manifest = root / "manifest.json"
+            manifest.write_text(json.dumps({"data": [{"rel_path": "data.jsonl"}]}))
+
+            cfg = OmegaConf.load(
+                Path(__file__).resolve().parents[1] / "configs/student.yml"
+            )
+            cfg.model.backbone = str(root)
+            cfg.run.update(
+                {
+                    "initialization": "pretrained",
+                    "runs_dir": folder,
+                    "teacher_checkpoint": None,
+                    "device": "cpu",
+                }
+            )
+            cfg.data.train_manifest = cfg.data.valid_manifest = str(manifest)
+            # -- Freeze the encoder via its learning rate so its weights can be
+            #    compared exactly with the pretrained file after one training step.
+            cfg.train.update({"epochs": 1, "teacher_weight": 0, "backbone_lr": 0})
+            train_student(cfg)
+
+            checkpoint = next(root.rglob("student-epoch-1.ckpt"))
+            state = torch.load(checkpoint, weights_only=True)
+            self.assertEqual(state["initialization"], "pretrained")
+            self.assertTrue(
+                torch.equal(
+                    state["model"]["backbone.embeddings.word_embeddings.weight"],
+                    backbone.embeddings.word_embeddings.weight,
+                )
+            )
+            self.assertFalse(list(root.rglob("teacher-*.sqlite")))
