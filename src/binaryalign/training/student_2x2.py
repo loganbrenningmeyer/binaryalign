@@ -206,6 +206,15 @@ def write_report(folder, results):
 
 
 def experiment(args):
+    if args.continue_b:
+        checkpoint_dir = args.output / "B-pretrained-expanded/training/checkpoints"
+        if not (args.output / "experiment.json").is_file() or not epoch_paths(
+            checkpoint_dir, args.epochs
+        ):
+            raise FileNotFoundError(
+                f"No existing B run to continue under {args.output}"
+            )
+
     config = OmegaConf.load(args.config)
     original = config.data.train_manifest
     expanded = str(args.expanded_manifest)
@@ -255,7 +264,11 @@ def experiment(args):
         for d, p in (("original", original), ("expanded", expanded))
     }
     tokenizer = BinaryAlignTokenizer(config.model.backbone, config.model.max_length)
-    teacher_id = cache_fingerprint(args.teacher_checkpoint, tokenizer)
+    teacher_id = (
+        None
+        if args.continue_b
+        else cache_fingerprint(args.teacher_checkpoint, tokenizer)
+    )
 
     def score(model, tok):
         return evaluate(
@@ -267,6 +280,8 @@ def experiment(args):
     # ----------
     inventory = []
     for letter, init, data in CELLS:
+        if args.continue_b and letter != "B":
+            continue
         cfg = OmegaConf.create(OmegaConf.to_container(config, resolve=True))
         cfg.run.name = f"{letter}-{init}-{data}"
         cfg.data.train_manifest = original if data == "original" else expanded
@@ -284,6 +299,18 @@ def experiment(args):
             tracking,
             teacher_id if init == "teacher" else None,
         )
+        if args.continue_b:
+            # -- Each saved epoch already contains its calibrated validation score.
+            scores = []
+            for epoch, path in sorted(paths.items()):
+                state = load_checkpoint(path)
+                scores.append((state["validation_f1"], epoch, state["threshold"], path))
+                del state
+            f1, epoch, cutoff, path = max(scores, key=lambda row: (row[0], -row[1]))
+            print(
+                f"Best B through epoch {args.epochs}: epoch {epoch}, macro F1 {f1:.4f}, cutoff {cutoff}, {path}"
+            )
+            return
         inventory.append((letter, init, data, paths))
 
     # -- Re-score every epoch, including reused epochs, under the common mask and cutoff grid.
@@ -348,6 +375,11 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--config", default="configs/student.yml")
     parser.add_argument("--epochs", type=int, default=5)
+    parser.add_argument(
+        "--continue-b",
+        action="store_true",
+        help="Resume only the existing pretrained/expanded cell B",
+    )
     parser.add_argument(
         "--expanded-manifest",
         type=Path,
