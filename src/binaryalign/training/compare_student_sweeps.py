@@ -18,6 +18,7 @@ from binaryalign.training.student_sweep import (
     plt,
     save_json,
     write_csv,
+    write_report_text,
 )
 from binaryalign.training.sweep_eval import (
     benchmark,
@@ -245,38 +246,11 @@ def report(folder, students, finalists, audit):
         "",
         "![Comparison](comparison.png)",
     ]
-    (folder / "report.md").write_text("\n".join(lines) + "\n")
-    print("\n".join(lines))
+    write_report_text(folder, lines)
     return overall, winner
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--original", type=Path, default=Path("runs/all-langs-student-sweep")
-    )
-    parser.add_argument(
-        "--expanded", type=Path, default=Path("runs/expanded-student-sweep")
-    )
-    parser.add_argument(
-        "--expanded-train-manifest",
-        default=os.getenv(
-            "EXPANDED_TRAIN_MANIFEST", "datasets/prepared/train/bidirectional.json"
-        ),
-    )
-    parser.add_argument("--original-teacher")
-    parser.add_argument("--expanded-teacher")
-    parser.add_argument(
-        "--output", type=Path, default=Path("runs/student-family-comparison")
-    )
-    parser.add_argument("--repeats", type=int, default=5)
-    parser.add_argument("--project", default=os.getenv("WANDB_PROJECT", "binaryalign"))
-    parser.add_argument("--entity", default=os.getenv("WANDB_ENTITY"))
-    args = parser.parse_args()
-    if args.repeats < 1:
-        parser.error("--repeats must be positive")
-    if args.output.resolve() in (args.original.resolve(), args.expanded.resolve()):
-        parser.error("Use a separate output directory for the comparison")
+def compare(args):
     inputs = [family_inputs(p) for p in (args.original, args.expanded)]
     config = inputs[0][0][0]
     if any(recipe(c) != recipe(config) for configs, _ in inputs for c in configs):
@@ -312,6 +286,44 @@ def main():
         )
         students.extend(records)
         finalists.extend((winner, baseline))
+
+    return students, finalists, audit
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--original", type=Path, default=Path("runs/all-langs-student-sweep")
+    )
+    parser.add_argument(
+        "--expanded", type=Path, default=Path("runs/expanded-student-sweep")
+    )
+    parser.add_argument(
+        "--expanded-train-manifest",
+        default=os.getenv(
+            "EXPANDED_TRAIN_MANIFEST", "datasets/prepared/train/bidirectional.json"
+        ),
+    )
+    parser.add_argument("--report-only", action="store_true",
+                        help="Rebuild the report and publish to W&B from the existing comparison.json")
+    parser.add_argument("--original-teacher")
+    parser.add_argument("--expanded-teacher")
+    parser.add_argument(
+        "--output", type=Path, default=Path("runs/student-family-comparison")
+    )
+    parser.add_argument("--repeats", type=int, default=5)
+    parser.add_argument("--project", default=os.getenv("WANDB_PROJECT", "binaryalign"))
+    parser.add_argument("--entity", default=os.getenv("WANDB_ENTITY"))
+    args = parser.parse_args()
+    if args.repeats < 1:
+        parser.error("--repeats must be positive")
+    if args.output.resolve() in (args.original.resolve(), args.expanded.resolve()):
+        parser.error("Use a separate output directory for the comparison")
+    if args.report_only:
+        saved = json.loads((args.output / "comparison.json").read_text(encoding="utf-8"))
+        students, finalists, audit = saved["students"], saved["finalists"], saved["overlap"]
+    else:
+        students, finalists, audit = compare(args)
 
     overall, winner = report(args.output, students, finalists, audit)
     with wandb.init(

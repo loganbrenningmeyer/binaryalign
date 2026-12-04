@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import platform
+import sys
 from pathlib import Path
 from uuid import uuid4
 
@@ -42,6 +43,15 @@ def save_json(path, values):
     temp = path.with_suffix(".tmp")
     temp.write_text(json.dumps(values, indent=2), encoding="utf8")
     temp.replace(path)
+
+
+def write_report_text(folder, lines):
+    text = "\n".join(lines)
+    (folder / "report.md").write_text(text + "\n", encoding="utf-8")
+
+    # -- Preserve the full report on disk even when WSL stdout is ASCII.
+    encoding = sys.stdout.encoding or "utf-8"
+    print(text.encode(encoding, errors="backslashreplace").decode(encoding))
 
 
 def write_csv(path, rows):
@@ -293,7 +303,7 @@ def analyze(config, candidates, rows, output, tracking, repeats):
         "",
         "![Quality and timing comparisons](comparison.png)",
     ]
-    (output / "report.md").write_text("\n".join(lines) + "\n", encoding="utf8")
+    write_report_text(output, lines)
     with wandb.init(
         **tracking,
         name="sweep-comparison",
@@ -314,7 +324,6 @@ def analyze(config, candidates, rows, output, tracking, repeats):
             "comparison.png",
         ):
             run.save(str(output / name), base_path=str(output), policy="now")
-    print("\n".join(lines))
 
 
 def main():

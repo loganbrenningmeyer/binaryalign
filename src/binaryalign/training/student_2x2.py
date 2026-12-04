@@ -21,6 +21,7 @@ from binaryalign.training.student_sweep import (
     plt,
     save_json,
     write_csv,
+    write_report_text,
 )
 from binaryalign.training.sweep_eval import evaluate, manifest_rows, validation_rows
 from binaryalign.training.teacher_scores import cache_fingerprint
@@ -188,7 +189,7 @@ def write_report(folder, results):
         "![Learning curves and initialization comparison](comparison.png)",
         "![Per-direction word-link F1](directions.png)",
     ]
-    (folder / "report.md").write_text("\n".join(lines) + "\n")
+    write_report_text(folder, lines)
     save_json(folder / "results.json", {"best": winner, "epochs": results})
     fields = (
         "cell",
@@ -201,7 +202,6 @@ def write_report(folder, results):
         "path",
     )
     write_csv(folder / "epochs.csv", [{k: r[k] for k in fields} for r in results])
-    print("\n".join(lines))
     return winner
 
 
