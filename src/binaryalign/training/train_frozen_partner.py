@@ -17,7 +17,7 @@ def main():
     parser.add_argument("run", type=Path, help="Existing matched comparison run")
     args = parser.parse_args()
     folder = args.run
-    prior = json.loads((folder / "checkpoint-analysis/analysis.json").read_text())
+    prior = json.loads((folder / "checkpoint-analysis/analysis.json").read_text(encoding="utf-8"))
     cfg = OmegaConf.load(folder / "partner_count/training/config.yml")
     out = Path(tempfile.mkdtemp(prefix="frozen-base-", dir=folder))
     cfg.run.update(

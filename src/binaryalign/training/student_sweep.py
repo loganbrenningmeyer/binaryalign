@@ -72,7 +72,7 @@ def experiment_id(config, output, project, entity):
         paths.append(path)
         paths.extend(
             path.parent / shard["rel_path"]
-            for shard in json.loads(path.read_text())["data"]
+            for shard in json.loads(path.read_text(encoding="utf-8"))["data"]
         )
     for path in paths:
         with path.open("rb") as stream:
@@ -82,13 +82,13 @@ def experiment_id(config, output, project, entity):
     for manifest in config.data.get("extra_train_manifests", []):
         path = Path(manifest)
         digest.update(path.read_bytes())
-        shards = {entry["rel_path"] for entry in json.loads(path.read_text())["data"]}
+        shards = {entry["rel_path"] for entry in json.loads(path.read_text(encoding="utf-8"))["data"]}
         for shard in sorted(shards):
             digest.update((path.parent / shard).read_bytes())
 
     identity = output / "experiment.json"
     if identity.exists():
-        saved = json.loads(identity.read_text())
+        saved = json.loads(identity.read_text(encoding="utf-8"))
         if saved["fingerprint"] != digest.hexdigest():
             raise ValueError(
                 "Inputs changed. Choose a new --output directory for this sweep."

@@ -194,7 +194,7 @@ def main():
     )
     args = parser.parse_args()
     cfg = OmegaConf.load(args.run / "partner_count/training/config.yml")
-    arms = json.loads((args.run / "checkpoint-analysis/analysis.json").read_text())
+    arms = json.loads((args.run / "checkpoint-analysis/analysis.json").read_text(encoding="utf-8"))
     excluded = {
         pair_key(row)
         for path in (cfg.data.train_manifest, cfg.data.valid_manifest)
@@ -259,13 +259,13 @@ def main():
         "A flipped link cleared the same cutoff using the fine-tuned model’s base logits and fell below it after the learned residual.",
         "Under-counting is an association. The residual also uses competitor gaps and the other endpoint’s count distribution.",
     ]
-    (out / "report.md").write_text("\n".join(lines) + "\n")
+    (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     (out / "summary.json").write_text(
         json.dumps(
             {f"{split}/{side}": dict(c) for (split, side), c in totals.items()},
             indent=2,
         )
-        + "\n"
+        + "\n", encoding="utf-8"
     )
     print("\n".join(lines), flush=True)
     print(f"Report and per-word traces: {out}")

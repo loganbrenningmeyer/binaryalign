@@ -159,7 +159,7 @@ def main():
     parser.add_argument("--epochs", type=int)
     args = parser.parse_args()
     cfg = OmegaConf.load(args.run / "partner_count/training/config.yml")
-    selected = json.loads((args.run / "comparison.json").read_text())[
+    selected = json.loads((args.run / "comparison.json").read_text(encoding="utf-8"))[
         "Selected student"
     ]["checkpoint"]
     cfg.run.student_checkpoint = selected
@@ -207,7 +207,7 @@ def main():
 
 
 def write_report(results, sets, output, contrasts):
-    (output / "results.json").write_text(json.dumps(results, indent=2) + "\n")
+    (output / "results.json").write_text(json.dumps(results, indent=2) + "\n", encoding="utf-8")
     lines = [
         "# Targeted training comparison",
         "",

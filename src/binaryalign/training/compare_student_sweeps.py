@@ -31,7 +31,7 @@ from binaryalign.training.teacher_scores import cache_fingerprint
 
 def family_inputs(folder):
     # -- Read the sweep inventory only to locate epochs. Scores are recalculated.
-    summary = json.loads((folder / "results.json").read_text())
+    summary = json.loads((folder / "results.json").read_text(encoding="utf-8"))
     entries = []
     configs = []
     for weight in WEIGHTS:

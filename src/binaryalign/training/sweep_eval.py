@@ -23,7 +23,7 @@ def pair_key(row):
 
 def manifest_rows(path):
     path = Path(path)
-    for shard in json.loads(path.read_text())["data"]:
+    for shard in json.loads(path.read_text(encoding="utf-8"))["data"]:
         with (path.parent / shard["rel_path"]).open(encoding="utf8") as stream:
             for line in stream:
                 row = json.loads(line)

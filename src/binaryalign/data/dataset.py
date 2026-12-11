@@ -26,7 +26,7 @@ class BinaryAlignDataset(Dataset):
         # ----------
         # Read datasets manifest information
         # ----------
-        with open(manifest_path, "r") as f:
+        with open(manifest_path, "r", encoding="utf-8") as f:
             manifest = json.load(f)["data"]
 
         # ----------

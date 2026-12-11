@@ -108,7 +108,7 @@ def main():
     if args.epochs < 1:
         parser.error("--epochs must be positive")
     cfg = OmegaConf.load(args.run / "partner_count/training/config.yml")
-    checkpoint = json.loads((args.run / "comparison.json").read_text())[
+    checkpoint = json.loads((args.run / "comparison.json").read_text(encoding="utf-8"))[
         "Selected student"
     ]["checkpoint"]
     state = torch.load(checkpoint, map_location="cpu", weights_only=True)
@@ -227,8 +227,8 @@ def main():
                 metrics["exact_partner_set"],
                 flush=True,
             )
-        (output / "comparison.md").write_text("\n".join(table) + "\n")
-        (output / "comparison.json").write_text(json.dumps(report, indent=2))
+        (output / "comparison.md").write_text("\n".join(table) + "\n", encoding="utf-8")
+        (output / "comparison.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

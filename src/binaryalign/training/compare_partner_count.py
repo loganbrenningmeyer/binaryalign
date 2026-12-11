@@ -49,7 +49,7 @@ def run(cfg, output):
     comparison = {
         name: {"checkpoint": path, **reports[path]} for name, path in selected.items()
     }
-    (output / "comparison.json").write_text(json.dumps(comparison, indent=2) + "\n")
+    (output / "comparison.json").write_text(json.dumps(comparison, indent=2) + "\n", encoding="utf-8")
     lines = [
         "# Partner-count comparison",
         "",
@@ -106,7 +106,7 @@ def run(cfg, output):
     for name, path in selected.items():
         lines.append(f"- {name}: `{path}` (cutoff {reports[path]['threshold']})")
     summary = "\n".join(lines)
-    (output / "report.md").write_text(summary + "\n")
+    (output / "report.md").write_text(summary + "\n", encoding="utf-8")
     print(summary)
     print(f"Results: {output.resolve()}")
 

@@ -29,7 +29,7 @@ def sentence_pairs(manifest_path, add_reverse):
     manifest = Path(manifest_path)
     rows = []
 
-    for entry in json.loads(manifest.read_text())["data"]:
+    for entry in json.loads(manifest.read_text(encoding="utf-8"))["data"]:
         with (manifest.parent / entry["rel_path"]).open(encoding="utf8") as shard:
             for line in shard:
                 row = json.loads(line)

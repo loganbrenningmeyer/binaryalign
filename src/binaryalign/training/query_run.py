@@ -166,6 +166,12 @@ def arguments():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage", choices=["short", "long"])
     p.add_argument("--checkpoint", type=Path)
+    p.add_argument(
+        "--analyze-only",
+        type=Path,
+        metavar="RUN",
+        help="Reload trained heads from RUN and write fresh reports without training",
+    )
     p.add_argument("--data", type=Path, default=Path("datasets/prepared"))
     p.add_argument("--out", type=Path, default=Path("runs/query-conditioned"))
     p.add_argument(
@@ -209,7 +215,11 @@ def arguments():
         prior = Path("runs/partner-count-comparisons/run-nlh09z7i/comparison.json")
         if prior.is_file():
             paths.append(
-                Path(json.loads(prior.read_text())["Selected student"]["checkpoint"])
+                Path(
+                    json.loads(prior.read_text(encoding="utf-8"))["Selected student"][
+                        "checkpoint"
+                    ]
+                )
             )
         args.checkpoint = next((x for x in paths if x.is_file()), None)
     if args.checkpoint is None or not args.checkpoint.is_file():
@@ -235,6 +245,9 @@ def latency(model, tok, rows):
 
 def main():
     args = arguments()
+    cases = json.loads(
+        Path("configs/candide_partner_probe.json").read_text(encoding="utf-8")
+    )
     start = time.perf_counter()
     train, valid, tests = splits(args)
     args.out.mkdir(parents=True, exist_ok=True)
@@ -260,7 +273,13 @@ def main():
         return cache(base, tok, rows, args.batch_size, threshold)
 
     benchmark = random.Random(17).sample(valid, min(len(valid), 16))
-    train, valid = encode(train), encode(valid)
+    if args.analyze_only:
+        print(
+            f"Analysis only. Loading heads from {args.analyze_only}, skipping training."
+        )
+    else:
+        train = encode(train)
+    valid = encode(valid)
     cutoff, _, target = choose(valid, [b.base for b in valid], threshold)
     arms = {"student": (None, cutoff)}
     results = {"student": {"splits": {}, "cutoffs": cutoff}}
@@ -270,18 +289,31 @@ def main():
     for seed in args.seeds:
         for mode in modes:
             name = f"{mode}-{seed}"
-            head, state, history = fit(
-                train,
-                valid,
-                args,
-                mode,
-                seed,
-                base.device,
-                base.backbone.config.hidden_size,
-                threshold,
-                target,
-            )
-            torch.save(state, out / (name + ".pt"))
+            if args.analyze_only:
+                path = args.analyze_only / (name + ".pt")
+                state = torch.load(path, map_location="cpu", weights_only=True)
+                if (state["mode"], state["seed"]) != (mode, seed) or Path(
+                    state["base"]
+                ).resolve() != args.checkpoint.resolve():
+                    raise ValueError(f"Wrong model, seed or base checkpoint for {path}")
+                head = QueryHead(base.backbone.config.hidden_size, state["width"], mode)
+                head.load_state_dict(state["head"])
+                head = head.to(base.device).eval()
+                history = state.get("history")
+            else:
+                head, state, history = fit(
+                    train,
+                    valid,
+                    args,
+                    mode,
+                    seed,
+                    base.device,
+                    base.backbone.config.hidden_size,
+                    threshold,
+                    target,
+                )
+                state["history"] = history
+                torch.save(state, out / (name + ".pt"))
             arms[name] = (head, state["cutoffs"])
             results[name] = {
                 "splits": {},
@@ -290,7 +322,6 @@ def main():
                 "history": history,
             }
     del train
-    cases = json.loads(Path("configs/candide_partner_probe.json").read_text())
     for name, (head, cutoffs) in arms.items():
         model = base if head is None else QueryStudent(base, head)
         results[name]["median_forward_ms"] = latency(model, tok, benchmark)
@@ -318,7 +349,8 @@ def main():
             "models": results,
         }
         (out / "results.json").write_text(
-            json.dumps(payload, default=str, indent=2, allow_nan=False)
+            json.dumps(payload, default=str, indent=2, allow_nan=False),
+            encoding="utf-8",
         )
     report(out, results)
     print(f"Done. See {out}/summary.md")

@@ -32,7 +32,7 @@ def scaled_logits(base, final, alpha):
 @torch.inference_mode()
 def run(folder, *, frozen_checkpoint=None, output=None):
     cfg = OmegaConf.load(folder / "partner_count/training/config.yml")
-    prior = json.loads((folder / "checkpoint-analysis/analysis.json").read_text())
+    prior = json.loads((folder / "checkpoint-analysis/analysis.json").read_text(encoding="utf-8"))
     arm = prior["Partner-count student"]
     target = prior["Selected student"]["target_validation_recall"]
     checkpoint = str(frozen_checkpoint) if frozen_checkpoint else arm["checkpoint"]
@@ -125,7 +125,7 @@ def run(folder, *, frozen_checkpoint=None, output=None):
         references["Joint training (α = 1)"] = arm
         previous = folder / "residual-sweep/results.json"
         if previous.exists():
-            joint = json.loads(previous.read_text())
+            joint = json.loads(previous.read_text(encoding="utf-8"))
             if joint["checkpoint"] == arm["checkpoint"] and joint["target"] == target:
                 entry = joint["strengths"]["0.75"]
                 references["Joint training (α = 0.75)"] = {
@@ -198,7 +198,7 @@ def run(folder, *, frozen_checkpoint=None, output=None):
             },
             indent=2,
         )
-        + "\n"
+        + "\n", encoding="utf-8"
     )
     print(report)
     print(f"Results: {out}")

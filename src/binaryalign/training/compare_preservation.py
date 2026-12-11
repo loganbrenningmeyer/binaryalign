@@ -35,7 +35,7 @@ def main():
         if not runs:
             parser.error("No completed targeted comparison found")
         previous = max(runs, key=lambda p: (p / "results.json").stat().st_mtime_ns)
-    results = json.loads((previous / "results.json").read_text())
+    results = json.loads((previous / "results.json").read_text(encoding="utf-8"))
     paths = {k: results[k]["checkpoint"] for k in ("selected", "targeted")}
     for path in paths.values():
         if not Path(path).is_file():

@@ -34,3 +34,15 @@ bash scripts/query_long.sh
 The long script starts fresh on all training pairs for eight epochs with seeds 17, 29 and 41. A third arm, **no_context**, drops the additive context entirely. Its key projection is unused. Selected checkpoints are fixed before scoring original and joined test examples. Pass --natural PATH to evaluate a separate fresh gold manifest too. Pair filtering handles exact duplicates in either order across splits. Keep related documents grouped separately when preparing a fresh manifest. Joined block IDs are used only in scoring.
 
 Both scripts accept --epochs, --seeds, --train-pairs, --valid-pairs, --device, --batch-size, --lr, --backbone and --out. Reduce batch size if GPU memory is tight. The saved .pt files contain only the learned correction and metadata. Use restore_query_student(base, path) from binaryalign.models.query_conditioned with the original WordPairStudent base to get the inference model and cutoff dictionary. Use the selected cutoff for the validation winner. The reader service is unchanged.
+
+## Recover analysis after training
+
+When the run folder already contains all the selected .pt files, rerun the same script with --analyze-only followed by that folder. Keep the same checkpoint, data and seed options. For example, replace RUN_DIRECTORY with the existing folder.
+
+```bash
+bash scripts/query_short.sh --analyze-only RUN_DIRECTORY
+```
+
+This skips training and creates a new results directory. Older checkpoints lack per-epoch history, so the recovered JSON uses null for that field. The selected epochs, cutoffs and model weights are preserved.
+
+The shell launchers enable Python UTF-8 mode and UTF-8 standard streams even under an ASCII locale. New scripts should keep those exports and specify encoding="utf-8" on text files, including JSON and Markdown. The encoding regression tests cover both conventions.

@@ -93,7 +93,7 @@ def main():
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     cfg = OmegaConf.load(args.config or args.run / "partner_count/training/config.yml")
-    comparison = json.loads((args.run / "comparison.json").read_text())
+    comparison = json.loads((args.run / "comparison.json").read_text(encoding="utf-8"))
     out = args.output or args.run / "checkpoint-analysis"
     out.mkdir(parents=True, exist_ok=True)
     seen = {pair_key(r) for r in annotated_rows(cfg.data.train_manifest, False)}
@@ -117,7 +117,7 @@ def main():
     cases = json.loads(
         (
             Path(__file__).resolve().parents[3] / "configs/candide_partner_probe.json"
-        ).read_text()
+        ).read_text(encoding="utf-8")
     )
     report = {}
     lines = [
@@ -205,8 +205,8 @@ def main():
                 lines.append(
                     f"| {name} | {probe['source']} → {probe['target']} | {probe['expected']} | {probe['probability']:.4f} | {probe['decisions']['saved']} | {probe['decisions']['matched']} |"
                 )
-    (out / "analysis.json").write_text(json.dumps(report, indent=2) + "\n")
-    (out / "report.md").write_text("\n".join(lines) + "\n")
+    (out / "analysis.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    (out / "report.md").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines[:13]))
     print(f"Full report: {out / 'report.md'}")
 
