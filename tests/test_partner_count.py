@@ -251,6 +251,62 @@ class PartnerCountTests(unittest.TestCase):
             self.assertEqual(baseline["exact_partner_set"], frozen["exact_partner_set"])
             self.assertEqual(baseline["f1"], frozen["f1"])
 
+            subprocess.run(
+                [
+                    "bash",
+                    str(ROOT / "scripts/compare_targeted.sh"),
+                    str(experiment),
+                    "--epochs",
+                    "1",
+                ],
+                env={**os.environ, "BINARYALIGN_PYTHON": sys.executable},
+                check=True,
+            )
+            (targeted_dir,) = experiment.glob("targeted-*")
+            results = json.loads((targeted_dir / "results.json").read_text())
+            self.assertEqual(len(results), 6)
+            for arm in results.values():
+                metrics = arm["original"]["matched"]
+                self.assertEqual(metrics["overall"]["counts"]["pairs"], 6)
+                self.assertLessEqual(
+                    metrics["paired"]["missed_sure_recovered"],
+                    metrics["paired"]["previously_missed_sure"],
+                )
+            self.assertEqual(
+                results["selected"]["original"]["matched"]["paired"][
+                    "src_exact_broken"
+                ],
+                0,
+            )
+
+    def test_other_context_and_targeted_loss(self):
+        from binaryalign.models.word_aware import other_context
+        from binaryalign.training.targeted import mined_loss, targeted_epoch
+
+        scores = torch.tensor([[[5.0, 2.0, 8.0]]], requires_grad=True)
+        mask = torch.tensor([[[True, True, False]]])
+        values = torch.tensor([[[1.0], [3.0], [7.0]]])
+        ctx = other_context(scores, mask, values)
+        torch.testing.assert_close(ctx[0, 0, :2, 0], torch.tensor([3.0, 1.0]))
+        ctx.sum().backward()
+        self.assertTrue(scores.grad.isfinite().all())
+        self.assertAlmostEqual(
+            float(mined_loss(scores, mask, True).detach()),
+            float(torch.nn.functional.softplus(torch.tensor(-2.0))),
+        )
+        rows = [
+            {
+                "direction": "x-y",
+                "src_words": [str(i)],
+                "tgt_words": ["a", "b"],
+                "alignment": [[0, 0], [0, 1]],
+            }
+            for i in range(12)
+        ]
+        batch = targeted_epoch(rows, 42)
+        self.assertEqual(len(batch), len(rows))
+        self.assertEqual(sum("source_blocks" in r for r in batch), 3)
+
     def test_scaled_logits(self):
         from binaryalign.training.sweep_residual import scaled_logits
 

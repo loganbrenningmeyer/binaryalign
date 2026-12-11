@@ -301,3 +301,46 @@ link F1, then runs the residual sweep in a fresh `frozen-base-*` directory under
 the input run. At zero residual strength it uses the shipped cutoff to recover
 the baseline. The report includes the prior jointly trained model at full strength
 and at 0.75 when the previous residual sweep is available.
+
+### Compare targeted training and word-aware refinement
+
+Run `bash scripts/compare_targeted.sh runs/partner-count-comparisons/RUN_NAME`.
+The launcher reads the selected checkpoint and saved training settings from
+that comparison. It trains five arms sequentially from the same starting
+weights, keeping the original encoder trainable. Each uses the same seed,
+update budget, batch size and learning rates. The ordinary continued-training
+arm provides a fresh control.
+
+| Arm | Difference from the preceding control |
+|---|---|
+| targeted | Existing link head; mixed examples, ordinary BCE plus extra BCE on the weakest sure multi-partner edge and strongest verified negative in each row and column |
+| targeted_rank | Targeted arm plus score-weighted ranking loss |
+| word_aware | Targeted arm plus word-aware refinement; ranking loss off |
+| word_aware_counts | Identical word-aware refinement plus auxiliary endpoint count classification during training |
+
+For each language direction and epoch, approximately half of the targeted
+examples are ordinary pairs, one quarter are random same-direction joins of
+three training pairs, and one quarter are sampled from verified multi-partner
+examples. The proportions depend on availability. Joins use the configured
+tokenizer length and truncation. All targeted arms see the same mixtures.
+Possible-only labels are masked. The interaction MLP sees each endpoint's
+projected word vector, the base logit, and a score-weighted summary of other
+plausible partners on each side. Context uses up to four top candidates before
+excluding the current edge; every visible link receives a score. The residual
+starts at zero. Auxiliary count predictions never enter inference.
+
+The launcher keeps the best weights per arm by validation micro F1, breaking
+ties in favor of the earlier epoch. It prints original and joined test results
+at both saved and validation-recall-matched cutoffs. Paired counts measure
+recovered and lost sure edges and gained and broken exact multi-partner sets
+relative to the shipped student. Each fresh `targeted-*` folder contains
+`report.md`, directional `results.json`, configs and best inference checkpoints.
+Allow space for five weights-only checkpoints plus one temporary save.
+
+Pass `--natural-train PATH` to include additional annotated multi-clause
+training data in every arm, and `--natural-test PATH` for a distinct natural
+evaluation. Both take prepared-format manifests with gold shards. Split natural
+documents before preparing manifests. Exact training/validation pairs are
+excluded from test; the launcher cannot infer document overlap. Without a
+natural-test manifest, the joined-triple results are synthetic stress tests.
+Use `--epochs N` to override the saved epoch budget for all arms.

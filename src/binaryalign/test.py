@@ -59,7 +59,7 @@ def main():
     ckpt = torch.load(ckpt_path, map_location="cpu")
 
     # -- Student checkpoints specify their word-pair head width
-    if ckpt.get("architecture") == "partner_count_student":
+    if ckpt.get("architecture") in {"partner_count_student", "word_aware_student"}:
         from binaryalign.training.partner_count import load_model
 
         model = load_model(ckpt, train_config.model.backbone, tokenizer)
