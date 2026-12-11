@@ -1,0 +1,704 @@
+[
+  {
+    "direction": "fr-en",
+    "layout": "merged",
+    "src_words": [
+      "Ici",
+      "des",
+      "vieillards",
+      "criblés",
+      "de",
+      "coups",
+      "regardaient",
+      "mourir",
+      "leurs",
+      "femmes",
+      "égorgées",
+      ",",
+      "qui",
+      "tenaient",
+      "leurs",
+      "enfants",
+      "à",
+      "leurs",
+      "mamelles",
+      "sanglantes",
+      ";",
+      "là",
+      "des",
+      "filles",
+      "éventrées",
+      "après",
+      "avoir",
+      "assouvi",
+      "les",
+      "besoins",
+      "naturels",
+      "de",
+      "quelques",
+      "héros",
+      ",",
+      "rendaient",
+      "les",
+      "derniers",
+      "soupirs",
+      ";",
+      "d’",
+      "autres",
+      "à",
+      "demi",
+      "brûlées",
+      "criaient",
+      "qu’",
+      "on",
+      "achevât",
+      "de",
+      "leur",
+      "donner",
+      "la",
+      "mort",
+      "."
+    ],
+    "tgt_words": [
+      "Here",
+      ",",
+      "old",
+      "men",
+      ",",
+      "riddled",
+      "with",
+      "blows",
+      ",",
+      "watched",
+      "their",
+      "wives",
+      ",",
+      "butchered",
+      ",",
+      "die",
+      ",",
+      "as",
+      "they",
+      "held",
+      "their",
+      "children",
+      "to",
+      "their",
+      "bloody",
+      "breasts",
+      ";",
+      "there",
+      ",",
+      "girls",
+      "disemboweled",
+      "after",
+      "satisfying",
+      "the",
+      "natural",
+      "needs",
+      "of",
+      "a",
+      "few",
+      "heroes",
+      "breathed",
+      "their",
+      "last",
+      ";",
+      "others",
+      ",",
+      "half",
+      "-",
+      "burned",
+      ",",
+      "cried",
+      "out",
+      "for",
+      "someone",
+      "to",
+      "finish",
+      "killing",
+      "them",
+      "."
+    ],
+    "probes": [
+      {
+        "i": 15,
+        "j": 21,
+        "expected": true
+      },
+      {
+        "i": 15,
+        "j": 24,
+        "expected": false
+      },
+      {
+        "i": 15,
+        "j": 34,
+        "expected": false
+      },
+      {
+        "i": 15,
+        "j": 35,
+        "expected": false
+      },
+      {
+        "i": 19,
+        "j": 21,
+        "expected": false
+      },
+      {
+        "i": 19,
+        "j": 24,
+        "expected": true
+      },
+      {
+        "i": 19,
+        "j": 34,
+        "expected": false
+      },
+      {
+        "i": 19,
+        "j": 35,
+        "expected": false
+      },
+      {
+        "i": 29,
+        "j": 21,
+        "expected": false
+      },
+      {
+        "i": 29,
+        "j": 24,
+        "expected": false
+      },
+      {
+        "i": 29,
+        "j": 34,
+        "expected": false
+      },
+      {
+        "i": 29,
+        "j": 35,
+        "expected": true
+      },
+      {
+        "i": 30,
+        "j": 21,
+        "expected": false
+      },
+      {
+        "i": 30,
+        "j": 24,
+        "expected": false
+      },
+      {
+        "i": 30,
+        "j": 34,
+        "expected": true
+      },
+      {
+        "i": 30,
+        "j": 35,
+        "expected": false
+      }
+    ]
+  },
+  {
+    "direction": "fr-en",
+    "layout": "original",
+    "src_words": [
+      "Ici",
+      "des",
+      "vieillards",
+      "criblés",
+      "de",
+      "coups",
+      "regardaient",
+      "mourir",
+      "leurs",
+      "femmes",
+      "égorgées",
+      ",",
+      "qui",
+      "tenaient",
+      "leurs",
+      "enfants",
+      "à",
+      "leurs",
+      "mamelles",
+      "sanglantes",
+      ";"
+    ],
+    "tgt_words": [
+      "Here",
+      ",",
+      "old",
+      "men",
+      ",",
+      "riddled",
+      "with",
+      "blows",
+      ",",
+      "watched",
+      "their",
+      "wives",
+      ",",
+      "butchered",
+      ",",
+      "die",
+      ",",
+      "as",
+      "they",
+      "held",
+      "their",
+      "children",
+      "to",
+      "their",
+      "bloody",
+      "breasts",
+      ";"
+    ],
+    "probes": [
+      {
+        "i": 15,
+        "j": 21,
+        "expected": true
+      },
+      {
+        "i": 15,
+        "j": 24,
+        "expected": false
+      },
+      {
+        "i": 19,
+        "j": 21,
+        "expected": false
+      },
+      {
+        "i": 19,
+        "j": 24,
+        "expected": true
+      }
+    ]
+  },
+  {
+    "direction": "fr-en",
+    "layout": "original",
+    "src_words": [
+      "là",
+      "des",
+      "filles",
+      "éventrées",
+      "après",
+      "avoir",
+      "assouvi",
+      "les",
+      "besoins",
+      "naturels",
+      "de",
+      "quelques",
+      "héros",
+      ",",
+      "rendaient",
+      "les",
+      "derniers",
+      "soupirs",
+      ";"
+    ],
+    "tgt_words": [
+      "there",
+      ",",
+      "girls",
+      "disemboweled",
+      "after",
+      "satisfying",
+      "the",
+      "natural",
+      "needs",
+      "of",
+      "a",
+      "few",
+      "heroes",
+      "breathed",
+      "their",
+      "last",
+      ";"
+    ],
+    "probes": [
+      {
+        "i": 8,
+        "j": 7,
+        "expected": false
+      },
+      {
+        "i": 8,
+        "j": 8,
+        "expected": true
+      },
+      {
+        "i": 9,
+        "j": 7,
+        "expected": true
+      },
+      {
+        "i": 9,
+        "j": 8,
+        "expected": false
+      }
+    ]
+  },
+  {
+    "direction": "fr-de",
+    "layout": "merged",
+    "src_words": [
+      "Ici",
+      "des",
+      "vieillards",
+      "criblés",
+      "de",
+      "coups",
+      "regardaient",
+      "mourir",
+      "leurs",
+      "femmes",
+      "égorgées",
+      ",",
+      "qui",
+      "tenaient",
+      "leurs",
+      "enfants",
+      "à",
+      "leurs",
+      "mamelles",
+      "sanglantes",
+      ";",
+      "là",
+      "des",
+      "filles",
+      "éventrées",
+      "après",
+      "avoir",
+      "assouvi",
+      "les",
+      "besoins",
+      "naturels",
+      "de",
+      "quelques",
+      "héros",
+      ",",
+      "rendaient",
+      "les",
+      "derniers",
+      "soupirs",
+      ";",
+      "d’",
+      "autres",
+      "à",
+      "demi",
+      "brûlées",
+      "criaient",
+      "qu’",
+      "on",
+      "achevât",
+      "de",
+      "leur",
+      "donner",
+      "la",
+      "mort",
+      "."
+    ],
+    "tgt_words": [
+      "Hier",
+      "sahen",
+      "von",
+      "Hieben",
+      "durchsiebte",
+      "Greise",
+      "ihre",
+      "Frauen",
+      "sterben",
+      ",",
+      "die",
+      "hingeschlachtet",
+      "ihre",
+      "Kinder",
+      "an",
+      "ihren",
+      "blutigen",
+      "Brüsten",
+      "hielten",
+      ";",
+      "dort",
+      "hauchten",
+      "Mädchen",
+      ",",
+      "denen",
+      "man",
+      "den",
+      "Bauch",
+      "aufgeschlitzt",
+      "hatte",
+      ",",
+      "nachdem",
+      "sie",
+      "den",
+      "natürlichen",
+      "Bedürfnissen",
+      "einiger",
+      "Helden",
+      "Genüge",
+      "getan",
+      "hatten",
+      ",",
+      "ihre",
+      "letzten",
+      "Seufzer",
+      "aus",
+      ";",
+      "andere",
+      ",",
+      "halb",
+      "verbrannt",
+      ",",
+      "schrien",
+      ",",
+      "man",
+      "solle",
+      "ihnen",
+      "endlich",
+      "den",
+      "Tod",
+      "geben",
+      "."
+    ],
+    "probes": [
+      {
+        "i": 15,
+        "j": 13,
+        "expected": true
+      },
+      {
+        "i": 15,
+        "j": 16,
+        "expected": false
+      },
+      {
+        "i": 15,
+        "j": 34,
+        "expected": false
+      },
+      {
+        "i": 15,
+        "j": 35,
+        "expected": false
+      },
+      {
+        "i": 19,
+        "j": 13,
+        "expected": false
+      },
+      {
+        "i": 19,
+        "j": 16,
+        "expected": true
+      },
+      {
+        "i": 19,
+        "j": 34,
+        "expected": false
+      },
+      {
+        "i": 19,
+        "j": 35,
+        "expected": false
+      },
+      {
+        "i": 29,
+        "j": 13,
+        "expected": false
+      },
+      {
+        "i": 29,
+        "j": 16,
+        "expected": false
+      },
+      {
+        "i": 29,
+        "j": 34,
+        "expected": false
+      },
+      {
+        "i": 29,
+        "j": 35,
+        "expected": true
+      },
+      {
+        "i": 30,
+        "j": 13,
+        "expected": false
+      },
+      {
+        "i": 30,
+        "j": 16,
+        "expected": false
+      },
+      {
+        "i": 30,
+        "j": 34,
+        "expected": true
+      },
+      {
+        "i": 30,
+        "j": 35,
+        "expected": false
+      }
+    ]
+  },
+  {
+    "direction": "fr-de",
+    "layout": "original",
+    "src_words": [
+      "Ici",
+      "des",
+      "vieillards",
+      "criblés",
+      "de",
+      "coups",
+      "regardaient",
+      "mourir",
+      "leurs",
+      "femmes",
+      "égorgées",
+      ",",
+      "qui",
+      "tenaient",
+      "leurs",
+      "enfants",
+      "à",
+      "leurs",
+      "mamelles",
+      "sanglantes",
+      ";"
+    ],
+    "tgt_words": [
+      "Hier",
+      "sahen",
+      "von",
+      "Hieben",
+      "durchsiebte",
+      "Greise",
+      "ihre",
+      "Frauen",
+      "sterben",
+      ",",
+      "die",
+      "hingeschlachtet",
+      "ihre",
+      "Kinder",
+      "an",
+      "ihren",
+      "blutigen",
+      "Brüsten",
+      "hielten",
+      ";"
+    ],
+    "probes": [
+      {
+        "i": 15,
+        "j": 13,
+        "expected": true
+      },
+      {
+        "i": 15,
+        "j": 16,
+        "expected": false
+      },
+      {
+        "i": 19,
+        "j": 13,
+        "expected": false
+      },
+      {
+        "i": 19,
+        "j": 16,
+        "expected": true
+      }
+    ]
+  },
+  {
+    "direction": "fr-de",
+    "layout": "original",
+    "src_words": [
+      "là",
+      "des",
+      "filles",
+      "éventrées",
+      "après",
+      "avoir",
+      "assouvi",
+      "les",
+      "besoins",
+      "naturels",
+      "de",
+      "quelques",
+      "héros",
+      ",",
+      "rendaient",
+      "les",
+      "derniers",
+      "soupirs",
+      ";"
+    ],
+    "tgt_words": [
+      "dort",
+      "hauchten",
+      "Mädchen",
+      ",",
+      "denen",
+      "man",
+      "den",
+      "Bauch",
+      "aufgeschlitzt",
+      "hatte",
+      ",",
+      "nachdem",
+      "sie",
+      "den",
+      "natürlichen",
+      "Bedürfnissen",
+      "einiger",
+      "Helden",
+      "Genüge",
+      "getan",
+      "hatten",
+      ",",
+      "ihre",
+      "letzten",
+      "Seufzer",
+      "aus",
+      ";"
+    ],
+    "probes": [
+      {
+        "i": 8,
+        "j": 14,
+        "expected": false
+      },
+      {
+        "i": 8,
+        "j": 15,
+        "expected": true
+      },
+      {
+        "i": 9,
+        "j": 14,
+        "expected": true
+      },
+      {
+        "i": 9,
+        "j": 15,
+        "expected": false
+      }
+    ]
+  }
+]

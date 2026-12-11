@@ -172,3 +172,25 @@ class PartnerCountTests(unittest.TestCase):
             for arm in comparison.values():
                 self.assertEqual(arm["original"]["overall"]["counts"]["pairs"], 6)
             self.assertIn("Δ vs continued", (experiment / "report.md").read_text())
+            subprocess.run(
+                [
+                    "bash",
+                    str(ROOT / "scripts/analyze_partner_count.sh"),
+                    str(experiment),
+                ],
+                env={**os.environ, "BINARYALIGN_PYTHON": sys.executable},
+                check=True,
+            )
+            analysis = json.loads(
+                (experiment / "checkpoint-analysis/analysis.json").read_text()
+            )
+            for arm in analysis.values():
+                self.assertTrue(arm["candide"])
+                self.assertGreater(arm["validation_multi_links"], 0)
+                counts = arm["original"]["overall"]["counts"]
+                outcomes = ("exact", "missing_only", "extra_only", "both")
+                for side in ("source", "target"):
+                    self.assertEqual(
+                        counts[f"{side}_multi_words"],
+                        sum(counts.get(f"{side}_multi_{k}", 0) for k in outcomes),
+                    )

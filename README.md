@@ -245,3 +245,22 @@ configs, and epoch checkpoints under a fresh `runs/partner-count-comparisons/`
 subdirectory. Allow space for two sets of resumable epoch checkpoints.
 Use `--checkpoint PATH` to select the starting student, `--epochs N` to adjust
 both budgets, or `--output PATH` to name a new experiment directory.
+
+### Analyze a completed comparison without training
+
+Run `bash scripts/analyze_partner_count.sh runs/partner-count-comparisons/RUN_NAME`
+from the same checkout that produced the comparison. It reads the three paths
+from `comparison.json` and defaults to the saved partner-count training config.
+The recall target is the shipped student's micro recall over visible sure
+multi-partner links on the original validation pairs. Each other checkpoint
+sweeps all distinct such positive scores (plus endpoints and its saved cutoff),
+picks the nearest achievable recall, and breaks ties by distance to its saved
+cutoff. Test data never select thresholds.
+
+The run's `checkpoint-analysis/report.md` summarizes original and joined test
+results at those cutoffs, plus missing-only, extra-only and mixed errors among
+eligible multi-partner words. `analysis.json` includes the validation curves,
+achieved recalls, direction breakdowns and all Candide probes in both language
+orders, for the original and merged clause layouts under saved and matched
+cutoffs. The bundled replay fixture uses the page 15 pilot's tokenized French,
+English and German inputs and its four reviewed lexical correspondences.

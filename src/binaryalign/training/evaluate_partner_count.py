@@ -120,6 +120,15 @@ def evaluate(model, tok, rows, threshold, batch_size):
                     eligible = group & complete[i]
                     c[f"{side}_{name}_words"] += int(eligible.sum())
                     c[f"{side}_{name}_exact"] += int((exact[i] & eligible).sum())
+                eligible = complete[i] & (degree[i] >= 2)
+                missing = ((gold[i] == 1) & mask[i] & ~pred[i]).any(-1)
+                extra = (pred[i] & (gold[i] == 0)).any(-1)
+                for error, pattern in (
+                    ("missing_only", missing & ~extra),
+                    ("extra_only", extra & ~missing),
+                    ("both", missing & extra),
+                ):
+                    c[f"{side}_multi_{error}"] += int((eligible & pattern).sum())
                 if bins is not None:
                     correct = bins[i].argmax(-1) == degree[i].clamp_max(3)
                     c["count_correct"] += int((correct & complete[i]).sum())
