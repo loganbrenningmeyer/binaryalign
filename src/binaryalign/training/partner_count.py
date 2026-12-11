@@ -167,6 +167,21 @@ def train_partner_count(cfg, *, control=False):
         ).to(device)
         refined.head.load_state_dict(model.head.state_dict())
         model = refined
+    reference = None
+    if opts.get("preserve_weight", 0):
+        if run.resume:
+            initial = torch.load(
+                run.student_checkpoint, weights_only=True, map_location="cpu", mmap=True
+            )
+        else:
+            initial = state
+        reference = (
+            load_model(initial, cfg.model.backbone, tok)
+            .requires_grad_(False)
+            .to(device)
+            .eval()
+        )
+        del initial
     frozen_base = opts.get("freeze_base", False)
     if frozen_base:
         if control:
@@ -219,7 +234,7 @@ def train_partner_count(cfg, *, control=False):
         for batch in DataLoader(epoch_rows, shuffle=True, **kw):
             optimizer.zero_grad(set_to_none=True)
             if targeted:
-                loss = targeted_loss(model, tok, batch, opts)
+                loss = targeted_loss(model, tok, batch, opts, reference)
             elif control:
                 loss = train_batch(model, tok, batch, "ignore", None, 0)
             else:

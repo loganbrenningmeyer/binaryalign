@@ -344,3 +344,23 @@ documents before preparing manifests. Exact training/validation pairs are
 excluded from test; the launcher cannot infer document overlap. Without a
 natural-test manifest, the joined-triple results are synthetic stress tests.
 Use `--epochs N` to override the saved epoch budget for all arms.
+
+### Preserve confident ordinary links during targeted training
+
+Run `bash scripts/compare_preservation.sh runs/partner-count-comparisons/RUN_NAME`.
+The launcher uses the most recently completed targeted comparison in that run;
+pass the specific `targeted-*` directory to select it explicitly. It copies
+the plain targeted arm's settings and trains one new word-pair student from the
+same selected checkpoint. A second frozen copy of that checkpoint supplies
+soft probabilities during training, increasing training memory. The default
+extra loss weight is 0.25. Only visible gold-confirmed positives with reference
+probability ≥0.9 and known negatives with probability ≤0.1 participate.
+Positive and negative BCE are averaged separately, then the nonempty class
+means are averaged. Synthetic joins and possible-only cells are excluded from
+preservation. Use `--weight` and `--confidence` to override those starting values.
+
+The launcher evaluates the shipped, previous targeted and new checkpoint on
+identical held-out inputs at saved and validation-recall-matched cutoffs. It
+prints paired gains and regressions and writes the report and results JSON to
+a new `preservation-*` directory inside the targeted run. Pass
+`--natural-test PATH` to include an annotated natural passage set.

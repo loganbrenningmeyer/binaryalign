@@ -54,7 +54,19 @@ def mined_loss(logits, mask, positive):
     ).mean()
 
 
-def targeted_loss(model, tok, batch, opts):
+def preservation_loss(logits, probabilities, labels, visible, confidence):
+    """Balance the two classes of confident, gold-confirmed reference decisions."""
+    positive = visible & (labels == 1) & (probabilities >= confidence)
+    negative = visible & (labels == 0) & (probabilities <= 1 - confidence)
+    parts = [
+        F.binary_cross_entropy_with_logits(logits[mask], probabilities[mask])
+        for mask in (positive, negative)
+        if mask.any()
+    ]
+    return torch.stack(parts).mean() if parts else logits.sum() * 0
+
+
+def targeted_loss(model, tok, batch, opts, reference=None):
     inputs = batch_inputs(tok, batch, model.device)
     if isinstance(model, WordAwareStudent):
         z, visible, src, tgt = model.score_with_counts(*inputs)
@@ -66,6 +78,21 @@ def targeted_loss(model, tok, batch, opts):
     if not known.any():
         return None
     loss = F.binary_cross_entropy_with_logits(z[known], labels[known])
+    if reference is not None:
+        ordinary = [i for i, row in enumerate(batch) if "source_blocks" not in row]
+        if ordinary:
+            with torch.no_grad():
+                teacher_inputs = [
+                    v[ordinary] if isinstance(v, torch.Tensor) else v for v in inputs
+                ]
+                teacher_logits, teacher_visible = reference(*teacher_inputs)
+            loss = loss + opts.preserve_weight * preservation_loss(
+                z[ordinary],
+                teacher_logits.sigmoid(),
+                labels[ordinary],
+                visible[ordinary] & teacher_visible,
+                opts.preserve_confidence,
+            )
     for logits, gold, mask, bins, key in (
         (z, labels, visible, src, "tgt_words"),
         (z.mT, labels.mT, visible.mT, tgt, "src_words"),

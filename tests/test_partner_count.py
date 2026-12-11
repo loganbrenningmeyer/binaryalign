@@ -279,6 +279,34 @@ class PartnerCountTests(unittest.TestCase):
                 0,
             )
 
+            subprocess.run(
+                [
+                    "bash",
+                    str(ROOT / "scripts/compare_preservation.sh"),
+                    str(experiment),
+                ],
+                env={**os.environ, "BINARYALIGN_PYTHON": sys.executable},
+                check=True,
+            )
+            (preserved_dir,) = targeted_dir.glob("preservation-*")
+            preserved = json.loads((preserved_dir / "results.json").read_text())
+            self.assertEqual(set(preserved), {"selected", "targeted", "preservation"})
+            self.assertEqual(
+                preserved["targeted"]["original"], results["targeted"]["original"]
+            )
+
+    def test_preservation_masks_and_class_balance(self):
+        from binaryalign.training.targeted import preservation_loss
+
+        z = torch.zeros((1, 7), requires_grad=True)
+        probs = torch.tensor([[0.95, 0.05, 0.05, 0.99, 0.04, 0.51, 0.99]])
+        labels = torch.tensor([[1, 0, 0, 0, 1, 1, -1]])
+        loss = preservation_loss(z, probs, labels, torch.ones_like(labels).bool(), 0.9)
+        loss.backward()
+        torch.testing.assert_close(
+            z.grad, torch.tensor([[-0.225, 0.1125, 0.1125, 0, 0, 0, 0]])
+        )
+
     def test_other_context_and_targeted_loss(self):
         from binaryalign.models.word_aware import other_context
         from binaryalign.training.targeted import mined_loss, targeted_epoch

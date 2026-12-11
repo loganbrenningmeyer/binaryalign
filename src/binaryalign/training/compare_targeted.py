@@ -31,6 +31,8 @@ def transitions(c, hit, baseline, gold, visible, batch):
     c["missed_sure_recovered"] += int((hit & ~baseline & sure).sum())
     c["previous_sure_lost"] += int((~hit & baseline & sure).sum())
     c["previously_missed_sure"] += int((~baseline & sure).sum())
+    c["new_false_links"] += int((hit & ~baseline & (gold == 0) & visible).sum())
+    c["removed_false_links"] += int((~hit & baseline & (gold == 0) & visible).sum())
     for side, y, m, h, b, key in (
         ("src", gold, visible, hit, baseline, "tgt_words"),
         ("tgt", gold.mT, visible.mT, hit.mT, baseline.mT, "src_words"),
@@ -112,6 +114,33 @@ def assess(cfg, paths, sets, valid):
     return results
 
 
+def evaluation_splits(cfg, natural_test):
+    seen = {pair_key(r) for r in annotated_rows(cfg.data.train_manifest, False)}
+    if cfg.data.get("extra_train_manifest"):
+        extra = list(annotated_rows(cfg.data.get("extra_train_manifest"), False))
+        if not extra:
+            raise ValueError("No gold natural training rows")
+        seen.update(pair_key(r) for r in extra)
+
+    def filtered(path):
+        return [
+            r
+            for r in annotated_rows(path, cfg.data.add_reverse)
+            if pair_key(r) not in seen
+        ]
+
+    valid = filtered(cfg.data.valid_manifest)
+    seen.update(pair_key(r) for r in valid)
+    test = filtered(cfg.data.test_manifest)
+    sets = {"original": test, "joined": list(joined_rows(test))}
+    if natural_test:
+        seen.update(pair_key(r) for r in test)
+        sets["natural"] = filtered(natural_test)
+    if not valid or not all(sets.values()):
+        raise ValueError("An overlap-filtered validation or evaluation split is empty")
+    return sets, valid
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
@@ -138,29 +167,7 @@ def main():
         cfg.train.epochs = args.epochs
     if args.natural_train:
         cfg.data.extra_train_manifest = str(args.natural_train)
-    seen = {pair_key(r) for r in annotated_rows(cfg.data.train_manifest, False)}
-    if args.natural_train:
-        extra = list(annotated_rows(args.natural_train, False))
-        if not extra:
-            parser.error("No gold natural training rows")
-        seen.update(pair_key(r) for r in extra)
-
-    def filtered(path):
-        return [
-            r
-            for r in annotated_rows(path, cfg.data.add_reverse)
-            if pair_key(r) not in seen
-        ]
-
-    valid = filtered(cfg.data.valid_manifest)
-    seen.update(pair_key(r) for r in valid)
-    test = filtered(cfg.data.test_manifest)
-    sets = {"original": test, "joined": list(joined_rows(test))}
-    if args.natural_test:
-        seen.update(pair_key(r) for r in test)
-        sets["natural"] = filtered(args.natural_test)
-    if not valid or not all(sets.values()):
-        parser.error("An overlap-filtered validation or evaluation split is empty")
+    sets, valid = evaluation_splits(cfg, args.natural_test)
     output = Path(tempfile.mkdtemp(prefix="targeted-", dir=args.run))
     print(f"Output: {output}", flush=True)
     paths = {"selected": selected}
@@ -186,6 +193,20 @@ def main():
         train_partner_count(arm, control=name == "continued")
         paths[name] = output / name / "training/checkpoints/best.ckpt"
     results = assess(cfg, paths, sets, valid)
+    write_report(
+        results,
+        sets,
+        output,
+        [
+            ("targeted", "continued"),
+            ("targeted_rank", "targeted"),
+            ("word_aware", "targeted"),
+            ("word_aware_counts", "word_aware"),
+        ],
+    )
+
+
+def write_report(results, sets, output, contrasts):
     (output / "results.json").write_text(json.dumps(results, indent=2) + "\n")
     lines = [
         "# Targeted training comparison",
@@ -199,8 +220,8 @@ def main():
                     "",
                     f"## {split} · {op} cutoff",
                     "",
-                    "| Arm | Cutoff | Link F1 | Multi recall | Source exact | Target exact | Cross-block FP | Sure links recovered / lost | Source sets gained / broken | Target sets gained / broken |",
-                    "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
+                    "| Arm | Cutoff | Link F1 | Precision | Recall | Multi recall | Source exact | Target exact | Cross-block FP | Sure links recovered / lost | False links added / removed | Source sets gained / broken | Target sets gained / broken |",
+                    "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|",
                 ]
             )
             for name, r in results.items():
@@ -208,6 +229,8 @@ def main():
                 c = r[split][op]["paired"]
                 rates = [
                     m["f1"],
+                    m["precision"],
+                    m["recall"],
                     m["multi_link_recall"],
                     m["exact_partner_set"]["source_multi"],
                     m["exact_partner_set"]["target_multi"],
@@ -220,6 +243,7 @@ def main():
                     if split == "joined"
                     else "—",
                     f"{c['missed_sure_recovered']} / {c['previous_sure_lost']}",
+                    f"{c['new_false_links']} / {c['removed_false_links']}",
                     f"{c['src_exact_gained']} / {c['src_exact_broken']}",
                     f"{c['tgt_exact_gained']} / {c['tgt_exact_broken']}",
                 ]
@@ -235,12 +259,7 @@ def main():
             "|---|---:|---:|---:|",
         ]
     )
-    for treatment, control in [
-        ("targeted", "continued"),
-        ("targeted_rank", "targeted"),
-        ("word_aware", "targeted"),
-        ("word_aware_counts", "word_aware"),
-    ]:
+    for treatment, control in contrasts:
         effects = []
         for side in ("source_multi", "target_multi"):
             values = [
