@@ -13,7 +13,7 @@ from pathlib import Path
 import torch
 from torch.nn import functional as F
 
-from binaryalign.models.query_conditioned import QueryHead, QueryStudent
+from binaryalign.models.query_conditioned import MODES, QueryHead, QueryStudent
 from binaryalign.tokenization import BinaryAlignTokenizer
 
 from .analyze_partner_count import replay
@@ -162,9 +162,17 @@ def fit(train, valid, args, mode, seed, device, width, threshold, target):
     return head.eval(), state, history
 
 
+# epochs, maximum original training pairs, seeds, head variants
+STAGES = {
+    "short": (3, 1024, [17], MODES[:2]),
+    "medium": (4, 2048, [17, 29], MODES),
+    "long": (8, None, [17, 29, 41], MODES[:3]),
+}
+
+
 def arguments():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("stage", choices=["short", "long"])
+    p.add_argument("stage", choices=STAGES)
     p.add_argument("--checkpoint", type=Path)
     p.add_argument(
         "--analyze-only",
@@ -186,14 +194,14 @@ def arguments():
     p.add_argument("--lr", type=float, default=0.001)
     p.add_argument("--seeds", type=int, nargs="+")
     args = p.parse_args()
-    short = args.stage == "short"
-    if short and args.natural:
+    epochs, limit, seeds, _ = STAGES[args.stage]
+    if args.stage != "long" and args.natural:
         p.error("--natural requires long")
     if args.epochs is None:
-        args.epochs = 3 if short else 8
-    if args.train_pairs is None and short:
-        args.train_pairs = 1024
-    args.seeds = args.seeds or ([17] if short else [17, 29, 41])
+        args.epochs = epochs
+    if args.train_pairs is None:
+        args.train_pairs = limit
+    args.seeds = args.seeds or seeds
     for x in (
         args.train_pairs,
         args.valid_pairs,
@@ -283,9 +291,7 @@ def main():
     cutoff, _, target = choose(valid, [b.base for b in valid], threshold)
     arms = {"student": (None, cutoff)}
     results = {"student": {"splits": {}, "cutoffs": cutoff}}
-    modes = ["pair", "attention"]
-    if args.stage == "long":
-        modes.append("no_context")
+    modes = STAGES[args.stage][3]
     for seed in args.seeds:
         for mode in modes:
             name = f"{mode}-{seed}"

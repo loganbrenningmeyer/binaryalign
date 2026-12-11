@@ -6,7 +6,7 @@ from types import SimpleNamespace
 import torch
 from torch import nn
 
-from binaryalign.models.query_conditioned import QueryHead, restore_query_student
+from binaryalign.models.query_conditioned import MODES, QueryHead, restore_query_student
 from binaryalign.models.student import WordPairStudent
 from binaryalign.training.query_analysis import choose, evaluate
 from binaryalign.training.query_run import Batch
@@ -34,16 +34,18 @@ class QueryTests(unittest.TestCase):
         torch.testing.assert_close(head(s, t, mask), head(t, s, mask.mT).mT)
 
     def test_mask_gradient_and_reload(self):
-        for mode in ("attention", "pair", "no_context"):
+        for mode in MODES:
             head = QueryHead(4, 8, mode)
             s, t = torch.randn(2, 3, 4), torch.randn(2, 2, 4)
             m = torch.ones(2, 3, 2, dtype=torch.bool)
             m[1] = False
             m[0, :, 1] = False
+            self.assertEqual(head(s, t, m).abs().max(), 0)
             with torch.no_grad():
                 head.readout.weight.fill_(0.2)
             z = head(s, t, m)
             self.assertEqual(z[~m].abs().max(), 0)
+            torch.testing.assert_close(z, head(t, s, m.mT).mT)
             torch.testing.assert_close(
                 z[:1, :, :1], head(s[:1], t[:1, :1], m[:1, :, :1])
             )
@@ -69,6 +71,23 @@ class QueryTests(unittest.TestCase):
                     any(p.requires_grad for p in restored.head.parameters())
                 )
                 torch.testing.assert_close(z, restored.correction(s, t, m))
+
+    def test_other_candidate_changes_only_attention_context(self):
+        # Hold both endpoints fixed and change another candidate.
+        x = torch.tensor([[[1.0]]])
+        y = torch.tensor([[[0.0], [0.0]]])
+        mask = torch.ones(1, 1, 2, dtype=torch.bool)
+        for mode in MODES:
+            head = QueryHead(1, 1, mode)
+            with torch.no_grad():
+                for layer in (head.query, head.key, head.value):
+                    layer.weight.fill_(1)
+            before = head.hidden(x, y, mask)
+            after = head.hidden(x, torch.tensor([[[0.0], [1.0]]]), mask)
+            changed = after[0, 0, 0, 0] > before[0, 0, 0, 0]
+            self.assertEqual(
+                bool(changed), mode in ("attention", "pair_attention", "fusion")
+            )
 
     def test_paired_metrics(self):
         rows = [

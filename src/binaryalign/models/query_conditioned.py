@@ -5,36 +5,55 @@ from torch import nn
 
 from .student import WordPairStudent
 
+MODES = ("pair", "attention", "no_context", "pair_attention", "fusion")
+
 
 class QueryHead(nn.Module):
     def __init__(self, hidden=768, width=64, mode="attention"):
         super().__init__()
-        if mode not in ("attention", "pair", "no_context"):
+        if mode not in MODES:
             raise ValueError(mode)
         self.mode = mode
         self.query = nn.Linear(hidden, width, bias=False)
         self.key = nn.Linear(hidden, width, bias=False)
         self.value = nn.Linear(hidden, width, bias=False)
         self.bias = nn.Parameter(torch.zeros(width))
-        self.readout = nn.Linear(width, 1, bias=False)
+        if mode == "fusion":
+            self.combine = nn.Linear(3 * width, 32)
+            self.readout = nn.Linear(32, 1)
+            nn.init.zeros_(self.readout.bias)
+        else:
+            self.readout = nn.Linear(width, 1, bias=False)
         nn.init.zeros_(self.readout.weight)
 
-    def direction(self, x, y, visible):
+    def hidden(self, x, y, visible):
         q, k, v = self.query(x), self.key(y), self.value(y)
         features = q.unsqueeze(2) * v.unsqueeze(1)
-        if self.mode == "attention":
+        if self.mode in ("attention", "pair_attention", "fusion"):
             scores = (q @ k.mT) / q.size(-1) ** 0.5
             scores = scores.masked_fill(~visible, -torch.inf)
             # Fully padded queries have zero context, including after backprop.
             scores = scores.masked_fill(~visible.any(-1, keepdim=True), 0)
             context = (scores.softmax(-1) * visible) @ v
             features = features + context.unsqueeze(2)
-        elif self.mode == "pair":
-            # Same three projections, but no information from other candidates.
+        if self.mode in ("pair", "pair_attention"):
+            # Add the candidate key directly, even when context is also used.
             features = features + k.unsqueeze(1)
-        return self.readout(torch.tanh(features + self.bias)).squeeze(-1)
+        return torch.tanh(features + self.bias)
+
+    def direction(self, x, y, visible):
+        if self.mode == "fusion":
+            raise ValueError("Fusion requires both directions. Use forward().")
+        return self.readout(self.hidden(x, y, visible)).squeeze(-1)
 
     def forward(self, source, target, visible):
+        if self.mode == "fusion":
+            # Transpose word axes only. Each cell retains both hidden vectors.
+            f = self.hidden(source, target, visible)
+            r = self.hidden(target, source, visible.mT).transpose(1, 2)
+            features = torch.cat(((f + r) * 0.5, (f - r).abs(), f * r), dim=-1)
+            delta = self.readout(torch.relu(self.combine(features))).squeeze(-1)
+            return delta.masked_fill(~visible, 0)
         f = self.direction(source, target, visible)
         r = self.direction(target, source, visible.mT)
         return ((f + r.mT) * 0.5).masked_fill(~visible, 0)

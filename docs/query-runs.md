@@ -25,6 +25,21 @@ Each invocation creates a unique directory under runs/query-conditioned. Inspect
 
 Look for improved complete sets on both sides over **both** the base and pair control. Check whether gains persist at matched recall and whether strict one-to-one, null decisions, F1 or latency deteriorate. Improvements in ordering alone suggest a selection issue. Gains confined to probes or shared equally by the pair control weaken the case for attention. No automatic promotion or production changes occur. These metrics describe raw links, before reader transformations.
 
+## Medium comparison
+
+```bash
+bash scripts/query_medium.sh
+```
+
+The medium script starts from the same frozen base. It samples 2,048 original training examples, adds the reverse inputs, and trains each of five heads for four epochs at seeds 17 and 29. All arms use the same sample. It evaluates full filtered validation and the labeled Candide probes. The test manifest stays unopened. It supports --analyze-only with the same options as the pilot.
+
+In addition to pair, attention and no_context, the two new heads test different hypotheses.
+
+- **pair_attention** adds both the candidate key and the attention summary to the query–value product before tanh. It reuses the keys for attention and direct addition. Compare with pair to isolate the contribution of context, and with attention to isolate the direct key term. No extra parameters are required. Adding both terms may saturate tanh.
+- **fusion** uses the same attention computation as attention in each direction. It concatenates the channelwise mean, absolute difference and product of the two aligned hidden vectors. A 192 → 32 → 1 network with ReLU between layers scores the correction. The final layer starts at zero. Compare with attention to test nonlinear fusion. The extra 6,145 parameters also change capacity, so a gain alone cannot establish which interaction helped.
+
+Read the results by seed and operating point. Check both multi-partner exact rates against the pair control, then strict pairs, nulls, all-word exact rates and latency. Check whether a gain survives matching validation multi-link recall. Two seeds are a screen for consistency. The existing long script still runs the three original arms only.
+
 ## Longer confirmation
 
 ```bash

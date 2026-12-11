@@ -159,6 +159,46 @@ LABELS = [
 ]
 
 
+def medium_summary(results):
+    """Compare like-for-like operating points within each seed before averaging."""
+    seeds = [name.split("-")[1] for name in results if name.startswith("fusion-")]
+    if not seeds:
+        return []
+    lines = [
+        "## Medium comparisons on validation",
+        "",
+        "Mean percentage-point change across seeds. Positive favors the first head. See individual rows for consistency.",
+        "",
+        "| Difference | Rule | " + " | ".join(LABELS) + " |",
+        "|---" * (len(LABELS) + 2) + "|",
+    ]
+    for new, control in [
+        ("pair", "no_context"),
+        ("attention", "pair"),
+        ("pair_attention", "pair"),
+        ("pair_attention", "attention"),
+        ("fusion", "attention"),
+    ]:
+        for op in ("fixed", "selected", "matched"):
+            changes = []
+            for seed in seeds:
+                a, b = [
+                    metrics(results[f"{mode}-{seed}"]["splits"]["validation"][op])
+                    for mode in (new, control)
+                ]
+                changes.append(
+                    [
+                        100 * (x - y) if x is not None and y is not None else np.nan
+                        for x, y in zip(a, b)
+                    ]
+                )
+            cells = [
+                "–" if np.isnan(x) else f"{x:+.2f}" for x in np.mean(changes, axis=0)
+            ]
+            lines.append(f"| {new} − {control} | {op} | " + " | ".join(cells) + " |")
+    return lines + [""]
+
+
 def report(out, results):
     lines = [
         "# Query head comparison",
@@ -170,6 +210,7 @@ def report(out, results):
         "Joined cross-block errors are counts. Lower is better. See results.json for denominators and paired changes.",
         "",
     ]
+    lines.extend(medium_summary(results))
     for split in results["student"]["splits"]:
         lines.extend(
             [
@@ -243,6 +284,7 @@ def report(out, results):
     split = "original" if "original" in results["student"]["splits"] else "validation"
     ref = metrics(results["student"]["splits"][split]["fixed"])
     names = list(results)[1:]
+    seeds = list(dict.fromkeys(name.split("-")[1] for name in names))
     fig, axes = plt.subplots(1, 2, figsize=(13, 6), sharey=True, layout="constrained")
     for ax, op in zip(axes, ["selected", "matched"]):
         ax.axvline(0, color="#788692", lw=1)
@@ -260,9 +302,11 @@ def report(out, results):
                 color={
                     "attention": "#087b6b",
                     "pair": "#c76531",
+                    "pair_attention": "#9b3680",
+                    "fusion": "#806109",
                     "no_context": "#4959ad",
                 }[name.split("-")[0]],
-                marker=["o", "s", "^"][i // 3 % 3],
+                marker=["o", "s", "^"][seeds.index(name.split("-")[1]) % 3],
             )
         ax.set_yticks(range(len(ref)), LABELS)
         ax.set_title(
