@@ -279,3 +279,14 @@ partners' base and final ranks, logits and residuals, and the strongest false
 alternative. Ranks assign tied logits the same best rank. Compare the count
 and ranking diagnostics alongside the same-cutoff residual flips before
 choosing a training or architecture ablation.
+
+### Sweep the residual strength
+
+After checkpoint analysis, run
+`bash scripts/sweep_residual.sh runs/partner-count-comparisons/RUN_NAME`.
+The sweep evaluates the frozen partner-count checkpoint at residual strengths
+0, 0.25, 0.5, 0.75 and 1. It selects a cutoff for each strength on original
+validation pairs using the shipped model's validation multi-partner recall
+target. Test scores and the previously measured matched-cutoff references
+appear in `residual-sweep/report.md`; `results.json` includes directional
+metrics and counts. The sweep runs one encoder pass per batch across strengths.

@@ -220,6 +220,29 @@ class PartnerCountTests(unittest.TestCase):
                         counts["eligible"], expected[f"{side}_multi_words"]
                     )
 
+            subprocess.run(
+                ["bash", str(ROOT / "scripts/sweep_residual.sh"), str(experiment)],
+                env={**os.environ, "BINARYALIGN_PYTHON": sys.executable},
+                check=True,
+            )
+            sweep = json.loads((experiment / "residual-sweep/results.json").read_text())
+            full = sweep["strengths"]["1.0"]
+            prior = analysis["Partner-count student"]
+            self.assertEqual(full["threshold"], prior["cutoffs"]["matched"])
+            self.assertEqual(full["joined_triples"], prior["joined_triples"])
+
+    def test_scaled_logits(self):
+        from binaryalign.training.sweep_residual import scaled_logits
+
+        base = torch.tensor([-2.0, 3.0])
+        final = torch.tensor([2.0, 1.0])
+        for alpha, expected in [
+            (0, base),
+            (0.25, torch.tensor([-1.0, 2.5])),
+            (1, final),
+        ]:
+            torch.testing.assert_close(scaled_logits(base, final, alpha), expected)
+
     def test_missing_partner_trace(self):
         from collections import Counter
 

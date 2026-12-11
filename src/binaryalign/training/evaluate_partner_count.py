@@ -68,6 +68,60 @@ def summarize(c):
     }
 
 
+def accumulate_metrics(totals, batch, scores, visible, labels, threshold, counts):
+    sure = (labels == 1) & visible
+    keep = (scores.sigmoid() >= threshold) & visible & (labels >= 0)
+    multi = sure & ((sure.sum(-1, keepdim=True) > 1) | (sure.sum(-2, keepdim=True) > 1))
+    for i, row in enumerate(batch):
+        c = totals[row["direction"]]
+        c.update(
+            pairs=1,
+            tp=int((keep[i] & sure[i]).sum()),
+            fp=int((keep[i] & ~sure[i]).sum()),
+            fn=int((~keep[i] & sure[i]).sum()),
+            multi_hits=int((keep[i] & multi[i]).sum()),
+            multi_sure=int(multi[i].sum()),
+            visible_sure=int(sure[i].sum()),
+            annotated_sure=len(set(map(tuple, row["alignment"]))),
+        )
+        if "source_blocks" in row:
+            src = torch.tensor(row["source_blocks"], device=scores.device)
+            tgt = torch.tensor(row["target_blocks"], device=scores.device)
+            cross = src[:, None] != tgt
+            cross = cross[: keep.size(1), : keep.size(2)]
+            h, w = cross.shape
+            c["cross_false_links"] += int((cross & keep[i, :h, :w]).sum())
+    for side, gold, mask, pred, bins, key in (
+        ("source", labels, visible, keep, counts[0], "tgt_words"),
+        ("target", labels.mT, visible.mT, keep.mT, counts[1], "src_words"),
+    ):
+        degree, complete = count_targets(batch, gold, mask, key)
+        exact = (pred == ((gold == 1) & mask)).all(-1)
+        for i, row in enumerate(batch):
+            c = totals[row["direction"]]
+            for name, group in (
+                ("null", degree[i] == 0),
+                ("one", degree[i] == 1),
+                ("multi", degree[i] >= 2),
+            ):
+                eligible = group & complete[i]
+                c[f"{side}_{name}_words"] += int(eligible.sum())
+                c[f"{side}_{name}_exact"] += int((exact[i] & eligible).sum())
+            eligible = complete[i] & (degree[i] >= 2)
+            missing = ((gold[i] == 1) & mask[i] & ~pred[i]).any(-1)
+            extra = (pred[i] & (gold[i] == 0)).any(-1)
+            for error, pattern in (
+                ("missing_only", missing & ~extra),
+                ("extra_only", extra & ~missing),
+                ("both", missing & extra),
+            ):
+                c[f"{side}_multi_{error}"] += int((eligible & pattern).sum())
+            if bins is not None:
+                correct = bins[i].argmax(-1) == degree[i].clamp_max(3)
+                c["count_correct"] += int((correct & complete[i]).sum())
+                c["count_words"] += int(complete[i].sum())
+
+
 @torch.inference_mode()
 def evaluate(model, tok, rows, threshold, batch_size):
     model.eval()
@@ -80,59 +134,7 @@ def evaluate(model, tok, rows, threshold, batch_size):
         else:
             scores, visible = model(*inputs)
         labels = gold_targets(batch, scores.shape, "ignore", model.device)
-        sure = (labels == 1) & visible
-        keep = (scores.sigmoid() >= threshold) & visible & (labels >= 0)
-        multi = sure & (
-            (sure.sum(-1, keepdim=True) > 1) | (sure.sum(-2, keepdim=True) > 1)
-        )
-        for i, row in enumerate(batch):
-            c = totals[row["direction"]]
-            c.update(
-                pairs=1,
-                tp=int((keep[i] & sure[i]).sum()),
-                fp=int((keep[i] & ~sure[i]).sum()),
-                fn=int((~keep[i] & sure[i]).sum()),
-                multi_hits=int((keep[i] & multi[i]).sum()),
-                multi_sure=int(multi[i].sum()),
-                visible_sure=int(sure[i].sum()),
-                annotated_sure=len(set(map(tuple, row["alignment"]))),
-            )
-            if "source_blocks" in row:
-                src = torch.tensor(row["source_blocks"], device=model.device)
-                tgt = torch.tensor(row["target_blocks"], device=model.device)
-                cross = src[:, None] != tgt
-                cross = cross[: keep.size(1), : keep.size(2)]
-                h, w = cross.shape
-                c["cross_false_links"] += int((cross & keep[i, :h, :w]).sum())
-        for side, gold, mask, pred, bins, key in (
-            ("source", labels, visible, keep, counts[0], "tgt_words"),
-            ("target", labels.mT, visible.mT, keep.mT, counts[1], "src_words"),
-        ):
-            degree, complete = count_targets(batch, gold, mask, key)
-            exact = (pred == ((gold == 1) & mask)).all(-1)
-            for i, row in enumerate(batch):
-                c = totals[row["direction"]]
-                for name, group in (
-                    ("null", degree[i] == 0),
-                    ("one", degree[i] == 1),
-                    ("multi", degree[i] >= 2),
-                ):
-                    eligible = group & complete[i]
-                    c[f"{side}_{name}_words"] += int(eligible.sum())
-                    c[f"{side}_{name}_exact"] += int((exact[i] & eligible).sum())
-                eligible = complete[i] & (degree[i] >= 2)
-                missing = ((gold[i] == 1) & mask[i] & ~pred[i]).any(-1)
-                extra = (pred[i] & (gold[i] == 0)).any(-1)
-                for error, pattern in (
-                    ("missing_only", missing & ~extra),
-                    ("extra_only", extra & ~missing),
-                    ("both", missing & extra),
-                ):
-                    c[f"{side}_multi_{error}"] += int((eligible & pattern).sum())
-                if bins is not None:
-                    correct = bins[i].argmax(-1) == degree[i].clamp_max(3)
-                    c["count_correct"] += int((correct & complete[i]).sum())
-                    c["count_words"] += int(complete[i].sum())
+        accumulate_metrics(totals, batch, scores, visible, labels, threshold, counts)
     return {
         "overall": summarize(sum(totals.values(), Counter())),
         "directions": {k: summarize(v) for k, v in totals.items()},
