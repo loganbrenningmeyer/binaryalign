@@ -26,7 +26,7 @@ class PartnerCountStudent(WordPairStudent):
         nn.init.zeros_(self.adjustment[-1].weight)
         nn.init.zeros_(self.adjustment[-1].bias)
 
-    def score_with_counts(self, *inputs, **kwargs):
+    def score_components(self, *inputs, **kwargs):
         source, target, visible = self.word_vectors(*inputs, **kwargs)
         base = self.head(source, target)
         row_gap = competitor_gap(base, visible)
@@ -50,7 +50,11 @@ class PartnerCountStudent(WordPairStudent):
             visible,
             source_count,
             target_count,
+            base,
         )
+
+    def score_with_counts(self, *inputs, **kwargs):
+        return self.score_components(*inputs, **kwargs)[:4]
 
     def forward(self, *inputs, **kwargs):
         scores, visible, _, _ = self.score_with_counts(*inputs, **kwargs)

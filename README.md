@@ -264,3 +264,18 @@ achieved recalls, direction breakdowns and all Candide probes in both language
 orders, for the original and merged clause layouts under saved and matched
 cutoffs. The bundled replay fixture uses the page 15 pilot's tokenized French,
 English and German inputs and its four reviewed lexical correspondences.
+
+### Trace missed partners
+
+After the checkpoint analysis, run
+`bash scripts/diagnose_missing_partners.sh runs/partner-count-comparisons/RUN_NAME`.
+The default uses its matched cutoffs. Pass `--operating-point saved` to repeat
+at the saved cutoffs. The evaluation reads the existing weights and writes
+`report.md`, `summary.json`, and `examples.jsonl` under
+`missing-partners-matched/` or `missing-partners-saved/` in that run.
+Each trace identifies a previously exact source or target word with at least
+one newly missing sure partner, its gold and predicted count bin, the missed
+partners' base and final ranks, logits and residuals, and the strongest false
+alternative. Ranks assign tied logits the same best rank. Compare the count
+and ranking diagnostics alongside the same-cutoff residual flips before
+choosing a training or architecture ablation.

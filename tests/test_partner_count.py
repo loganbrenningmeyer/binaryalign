@@ -194,3 +194,52 @@ class PartnerCountTests(unittest.TestCase):
                         counts[f"{side}_multi_words"],
                         sum(counts.get(f"{side}_multi_{k}", 0) for k in outcomes),
                     )
+            subprocess.run(
+                [
+                    "bash",
+                    str(ROOT / "scripts/diagnose_missing_partners.sh"),
+                    str(experiment),
+                ],
+                env={**os.environ, "BINARYALIGN_PYTHON": sys.executable},
+                check=True,
+            )
+            diagnosis = json.loads(
+                (experiment / "missing-partners-matched/summary.json").read_text()
+            )
+            for key, counts in diagnosis.items():
+                split, side = key.split("/")
+                for model, metric in [
+                    ("Selected student", "selected_exact"),
+                    ("Partner-count student", "partner_exact"),
+                ]:
+                    expected = analysis[model][split]["overall"]["counts"]
+                    self.assertEqual(
+                        counts[metric], expected.get(f"{side}_multi_exact", 0)
+                    )
+                    self.assertEqual(
+                        counts["eligible"], expected[f"{side}_multi_words"]
+                    )
+
+    def test_missing_partner_trace(self):
+        from collections import Counter
+
+        from binaryalign.training.diagnose_missing_partners import inspect_word
+
+        gold = torch.tensor([True, True, False])
+        counts = Counter()
+        result = inspect_word(
+            ["a"],
+            ["x", "y", "z"],
+            0,
+            gold,
+            torch.tensor([6.0, 2.0, -2.0]),
+            torch.tensor([6.0, -1.0, -2.0]),
+            torch.tensor([0.0, 4.0, 1.0, 0.0]),
+            gold,
+            0.5,
+            counts,
+        )
+        self.assertEqual(result["missing"][0]["final_rank"], 2)
+        self.assertEqual(result["missing"][0]["delta"], -3.0)
+        for key in ("regressed_under", "fully_separated", "residual_flipped"):
+            self.assertEqual(counts[key], 1)
