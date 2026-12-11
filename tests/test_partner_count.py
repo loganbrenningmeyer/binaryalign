@@ -231,6 +231,26 @@ class PartnerCountTests(unittest.TestCase):
             self.assertEqual(full["threshold"], prior["cutoffs"]["matched"])
             self.assertEqual(full["joined_triples"], prior["joined_triples"])
 
+            subprocess.run(
+                [
+                    "bash",
+                    str(ROOT / "scripts/train_frozen_partner.sh"),
+                    str(experiment),
+                ],
+                env={**os.environ, "BINARYALIGN_PYTHON": sys.executable},
+                check=True,
+            )
+            (frozen_dir,) = experiment.glob("frozen-base-*")
+            report = json.loads((frozen_dir / "results.json").read_text())
+            frozen_state = torch.load(report["checkpoint"], weights_only=True)["model"]
+            for name, value in initial["model"].items():
+                torch.testing.assert_close(frozen_state[name], value, rtol=0, atol=0)
+            self.assertTrue(frozen_state["adjustment.2.weight"].ne(0).any())
+            baseline = analysis["Selected student"]["original"]["overall"]
+            frozen = report["strengths"]["0.0"]["original"]["overall"]
+            self.assertEqual(baseline["exact_partner_set"], frozen["exact_partner_set"])
+            self.assertEqual(baseline["f1"], frozen["f1"])
+
     def test_scaled_logits(self):
         from binaryalign.training.sweep_residual import scaled_logits
 

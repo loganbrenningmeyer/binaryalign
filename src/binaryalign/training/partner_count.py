@@ -146,15 +146,23 @@ def train_partner_count(cfg, *, control=False):
         raise FileExistsError("Resume the latest checkpoint or choose a new run name")
     tok = BinaryAlignTokenizer(cfg.model.backbone, cfg.model.max_length)
     model = load_model(state, cfg.model.backbone, tok, upgrade=not control).to(device)
+    frozen_base = opts.get("freeze_base", False)
+    if frozen_base:
+        if control:
+            raise ValueError("Frozen-base training requires the partner-count head")
+        model.backbone.requires_grad_(False)
+        model.head.requires_grad_(False)
     head = [
-        p for name, p in model.named_parameters() if not name.startswith("backbone.")
+        p
+        for name, p in model.named_parameters()
+        if p.requires_grad and not name.startswith("backbone.")
     ]
-    optimizer = torch.optim.AdamW(
-        [
-            {"params": model.backbone.parameters(), "lr": opts.backbone_lr},
-            {"params": head, "lr": opts.head_lr},
-        ]
-    )
+    groups = [{"params": head, "lr": opts.head_lr}]
+    if not frozen_base:
+        groups.insert(
+            0, {"params": model.backbone.parameters(), "lr": opts.backbone_lr}
+        )
+    optimizer = torch.optim.AdamW(groups)
     if run.resume:
         optimizer.load_state_dict(state["optimizer"])
     width = state["projection_dim"]
@@ -175,6 +183,9 @@ def train_partner_count(cfg, *, control=False):
     for epoch in range(first, opts.epochs + 1):
         torch.manual_seed(run.seed + epoch)
         model.train()
+        if frozen_base:
+            model.backbone.eval()
+            model.head.eval()
         updates = 0
         for batch in DataLoader(rows, shuffle=True, **kw):
             optimizer.zero_grad(set_to_none=True)

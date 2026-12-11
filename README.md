@@ -290,3 +290,14 @@ validation pairs using the shipped model's validation multi-partner recall
 target. Test scores and the previously measured matched-cutoff references
 appear in `residual-sweep/report.md`; `results.json` includes directional
 metrics and counts. The sweep runs one encoder pass per batch across strengths.
+
+### Train the count and residual heads on a frozen selected student
+
+Run `bash scripts/train_frozen_partner.sh runs/partner-count-comparisons/RUN_NAME`
+after the matched checkpoint analysis. This uses the saved experiment settings,
+locks the selected encoder and original link head in evaluation mode, and trains
+the two count classifiers and residual MLP. It chooses the epoch by validation
+link F1, then runs the residual sweep in a fresh `frozen-base-*` directory under
+the input run. At zero residual strength it uses the shipped cutoff to recover
+the baseline. The report includes the prior jointly trained model at full strength
+and at 0.75 when the previous residual sweep is available.

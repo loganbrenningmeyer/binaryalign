@@ -30,14 +30,13 @@ def scaled_logits(base, final, alpha):
 
 
 @torch.inference_mode()
-def run(folder):
+def run(folder, *, frozen_checkpoint=None, output=None):
     cfg = OmegaConf.load(folder / "partner_count/training/config.yml")
     prior = json.loads((folder / "checkpoint-analysis/analysis.json").read_text())
     arm = prior["Partner-count student"]
     target = prior["Selected student"]["target_validation_recall"]
-    state = torch.load(
-        arm["checkpoint"], map_location="cpu", weights_only=True, mmap=True
-    )
+    checkpoint = str(frozen_checkpoint) if frozen_checkpoint else arm["checkpoint"]
+    state = torch.load(checkpoint, map_location="cpu", weights_only=True, mmap=True)
     saved = float(state["threshold"])
     tok = BinaryAlignTokenizer(cfg.model.backbone, cfg.model.max_length)
     device = cfg.run.device
@@ -84,7 +83,9 @@ def run(folder):
         if not parts[a] or not any(v.size for v in parts[a]):
             raise ValueError("Validation split has no visible sure multi-partner links")
         scores = np.sort(np.concatenate(parts[a]))
-        cutoff, _ = sweep(scores, saved, target, False)
+        anchor = frozen_checkpoint is not None and a == 0
+        tie_cutoff = prior["Selected student"]["cutoffs"]["saved"] if anchor else saved
+        cutoff, _ = sweep(scores, tie_cutoff, target, anchor)
         result[a] = {
             "threshold": cutoff,
             "validation_recall": float((scores >= cutoff).mean()),
@@ -120,13 +121,32 @@ def run(folder):
     references = {
         name: prior[name] for name in ("Selected student", "Continued student")
     }
-    out = folder / "residual-sweep"
+    if frozen_checkpoint:
+        references["Joint training (α = 1)"] = arm
+        previous = folder / "residual-sweep/results.json"
+        if previous.exists():
+            joint = json.loads(previous.read_text())
+            if joint["checkpoint"] == arm["checkpoint"] and joint["target"] == target:
+                entry = joint["strengths"]["0.75"]
+                references["Joint training (α = 0.75)"] = {
+                    "checkpoint": arm["checkpoint"],
+                    "cutoffs": {"matched": entry["threshold"]},
+                    "achieved_validation_recall": entry["validation_recall"],
+                    "original": entry["original"],
+                    "joined_triples": entry["joined_triples"],
+                }
+    out = output or folder / "residual-sweep"
     out.mkdir(exist_ok=True)
     lines = [
         "# Residual-strength sweep",
         "",
         f"Validation multi-link recall target: {target:.2%}. Each cutoff is frozen before test evaluation.",
-        "Alpha 0 uses the fine-tuned base logits; alpha 1 uses the complete trained head.",
+        (
+            "Frozen-base experiment. Alpha 0 uses the selected student at its shipped cutoff."
+            if frozen_checkpoint
+            else "Alpha 0 uses the fine-tuned base logits."
+        )
+        + " Alpha 1 uses the complete trained head.",
         "",
         "| Model | Cutoff | Val recall | Original multi recall | Original source exact | Original target exact | Joined multi recall | Joined cross-block FP ↓ |",
         "|---|---:|---:|---:|---:|---:|---:|---:|",
@@ -159,7 +179,7 @@ def run(folder):
     (out / "results.json").write_text(
         json.dumps(
             {
-                "checkpoint": arm["checkpoint"],
+                "checkpoint": checkpoint,
                 "target": target,
                 "strengths": result,
                 "references": {
