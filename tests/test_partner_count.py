@@ -1,0 +1,174 @@
+"""Regression checks for partner counts, gold-masked ranking and checkpoint I/O."""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+import torch
+from omegaconf import OmegaConf
+from transformers import BertConfig, BertModel, BertTokenizerFast
+
+from binaryalign.models.partner_count import competitor_gap
+from binaryalign.models.student import WordPairStudent
+from binaryalign.train import main as train
+from binaryalign.training.evaluate_partner_count import main as evaluate
+from binaryalign.training.partner_count import count_targets, load_model, ranking_loss
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class PartnerCountTests(unittest.TestCase):
+    def test_rank_uses_only_reliable_negatives(self):
+        scores = torch.tensor([[[1.0, 4.0, 2.0, -1.0, 20.0]]], requires_grad=True)
+        gold = torch.tensor([[[1, 1, 0, 0, -1]]])
+        loss = ranking_loss(scores, gold, torch.ones_like(gold).bool(), 1)
+        expected = torch.stack(
+            [
+                torch.logsumexp(torch.tensor([0.0, 2.0 - p, -1.0 - p]), 0)
+                for p in (1.0, 4.0)
+            ]
+        ).mean()
+        torch.testing.assert_close(loss, expected)
+        loss.backward()
+        self.assertEqual(scores.grad[0, 0, 4], 0)
+        self.assertTrue(torch.isfinite(scores.grad).all())
+
+    def test_padding_ties_and_incomplete_counts(self):
+        values = torch.tensor([[[2.0, 2.0, 100.0], [1.0, 2.0, 3.0]]])
+        mask = torch.tensor([[[True, True, False], [True, False, False]]])
+        torch.testing.assert_close(
+            competitor_gap(values, mask), torch.zeros_like(values)
+        )
+        labels = torch.tensor([[[1, -1, 0], [1, 0, 0]]])
+        _, complete = count_targets([{"words": ["a", "b"]}], labels, mask, "words")
+        self.assertFalse(complete.any())
+
+    def test_training_resume_and_evaluation_cli(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            vocab = root / "vocab.txt"
+            vocab.write_text("[PAD]\n[UNK]\n[CLS]\n[SEP]\n[MASK]\na\nb\nc\n")
+            tokenizer = BertTokenizerFast(vocab_file=str(vocab))
+            tokenizer.add_special_tokens(
+                {"additional_special_tokens": ["<ws>", "</ws>"]}
+            )
+            tokenizer.save_pretrained(root)
+            config = BertConfig(
+                vocab_size=len(tokenizer),
+                hidden_size=8,
+                num_attention_heads=2,
+                num_hidden_layers=1,
+                intermediate_size=16,
+            )
+            config.save_pretrained(root)
+            base = WordPairStudent(BertModel(config), 5).eval()
+            initial = {
+                "architecture": "word_pair_student",
+                "projection_dim": 5,
+                "model": base.state_dict(),
+                "threshold": 0.725,
+            }
+            torch.save(initial, root / "initial.ckpt")
+            from binaryalign.tokenization import BinaryAlignTokenizer
+            from binaryalign.training.partner_count import batch_inputs
+
+            tok = BinaryAlignTokenizer(str(root))
+            upgraded = load_model(initial, str(root), tok, upgrade=True).eval()
+            inputs = batch_inputs(
+                tok, [{"src_words": ["a"], "tgt_words": ["a", "b"]}], "cpu"
+            )
+            torch.testing.assert_close(
+                base(*inputs)[0], upgraded(*inputs)[0], atol=0, rtol=0
+            )
+            cfg = OmegaConf.load(ROOT / "configs/partner_count.yml")
+            cfg.model.backbone = str(root)
+            cfg.run.update(
+                {
+                    "runs_dir": tmp,
+                    "student_checkpoint": str(root / "initial.ckpt"),
+                    "device": "cpu",
+                }
+            )
+            cfg.train.epochs = 1
+            for split, word in [("train", "a"), ("valid", "b"), ("test", "c")]:
+                row = {
+                    "src_words": [word, "a"],
+                    "tgt_words": ["b", "c"],
+                    "alignment": [[0, 0], [0, 1], [1, 1]],
+                }
+                shard = root / f"{split}.jsonl"
+                shard.write_text((json.dumps(row) + "\n") * 3)
+                manifest = root / f"{split}.json"
+                manifest.write_text(
+                    json.dumps(
+                        {
+                            "data": [
+                                {
+                                    "rel_path": shard.name,
+                                    "supervision": "gold",
+                                    "src_lang": "en",
+                                    "tgt_lang": "fr",
+                                }
+                            ]
+                        }
+                    )
+                )
+                cfg.data[f"{split}_manifest"] = str(manifest)
+            path = root / "cfg.yml"
+            folder = root / cfg.run.name / "training/checkpoints"
+            for epoch in (1, 2):
+                cfg.train.epochs = epoch
+                OmegaConf.save(cfg, path)
+                with patch.object(sys, "argv", ["train", "--config", str(path)]):
+                    train()
+                cfg.run.resume = str(folder / f"student-epoch-{epoch}.ckpt")
+            output = root / "metrics.json"
+            with patch.object(
+                sys,
+                "argv",
+                [
+                    "eval",
+                    "--config",
+                    str(path),
+                    "--checkpoint",
+                    cfg.run.resume,
+                    "--joined",
+                    "--output",
+                    str(output),
+                ],
+            ):
+                evaluate()
+            result = json.loads(output.read_text())[cfg.run.resume]
+            self.assertEqual(result["original"]["overall"]["counts"]["pairs"], 6)
+            self.assertEqual(result["joined_triples"]["overall"]["counts"]["pairs"], 2)
+            self.assertIn(
+                "target_multi", result["original"]["overall"]["exact_partner_set"]
+            )
+
+            experiment = root / "comparison"
+            subprocess.run(
+                [
+                    "bash",
+                    str(ROOT / "scripts/compare_partner_count.sh"),
+                    "--config",
+                    str(path),
+                    "--output",
+                    str(experiment),
+                    "--epochs",
+                    "1",
+                ],
+                env={**os.environ, "BINARYALIGN_PYTHON": sys.executable},
+                check=True,
+                capture_output=True,
+                text=True,
+            )
+            comparison = json.loads((experiment / "comparison.json").read_text())
+            self.assertEqual(len(comparison), 3)
+            for arm in comparison.values():
+                self.assertEqual(arm["original"]["overall"]["counts"]["pairs"], 6)
+            self.assertIn("Δ vs continued", (experiment / "report.md").read_text())

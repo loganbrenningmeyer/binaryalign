@@ -1,0 +1,462 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="482.4mm" height="290.7mm" viewBox="0 0 2680 1615" role="img" aria-labelledby="binaryalign-teacher-student-title binaryalign-teacher-student-desc" id="binaryalign-teacher-student-root">
+  <title id="binaryalign-teacher-student-title">BinaryAlign teacher, word-pair student and proposed partner-count student</title>
+  <desc id="binaryalign-teacher-student-desc">Two marked encodings each yield one teacher row, while a single unmarked encoding yields all four student scores for red car and voiture rouge. Training combines gold-link supervision and frozen teacher probabilities to update the student. The third column adds source and target partner-count predictions and a residual logit adjustment.</desc>
+  <defs>
+    <marker id="binaryalign-teacher-student-tip-ink" viewBox="0 0 7 8" refX="6.4" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L7 4L0 8Z" fill="#647275" />
+    </marker>
+    <marker id="binaryalign-teacher-student-tip-accent" viewBox="0 0 7 8" refX="6.4" refY="4" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0L7 4L0 8Z" fill="#006e70" />
+    </marker>
+  </defs>
+  <rect x="0" y="0" width="2680" height="1615" fill="#ffffff" stroke="none" stroke-width="1" rx="0" />
+  <g id="panel-headings">
+    <text x="24" y="35" fill="#263236" font-size="26" font-family="Georgia, 'Times New Roman', serif" font-weight="400" text-anchor="start" font-style="italic">(a)</text>
+    <text x="68" y="35" fill="#263236" font-size="31" font-family="Georgia, 'Times New Roman', serif" font-weight="700" text-anchor="start" font-style="normal">BinaryAlign teacher</text>
+    <text x="24" y="62" fill="#4c595c" font-size="20" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="start" font-style="normal">One alignment row per marked input</text>
+    <path d="M24 74h458" stroke="#263236" stroke-width="1.1" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="518" y="35" fill="#263236" font-size="26" font-family="Georgia, 'Times New Roman', serif" font-weight="400" text-anchor="start" font-style="italic">(b)</text>
+    <text x="562" y="35" fill="#263236" font-size="31" font-family="Georgia, 'Times New Roman', serif" font-weight="700" text-anchor="start" font-style="normal">Word-pair student</text>
+    <text x="518" y="62" fill="#4c595c" font-size="20" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="start" font-style="normal">Full matrix from one encoding</text>
+    <path d="M518 74h458" stroke="#263236" stroke-width="1.1" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M500 17V715" stroke="#d1d8d8" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+  </g>
+  <g id="teacher-output">
+    <text x="242.0" y="97" fill="#263236" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="normal" text-anchor="middle" font-style="normal">voiture</text>
+    <text x="310.0" y="97" fill="#006e70" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">rouge</text>
+    <rect x="160" y="105" width="48" height="31" fill="#d8efed" stroke="none" stroke-width="1" rx="0" />
+    <text x="184" y="126" fill="#006e70" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">red</text>
+    <rect x="208" y="105" width="68" height="31" fill="#ffffff" stroke="none" stroke-width="1" rx="0" />
+    <text x="242.0" y="126.5" fill="#4c595c" font-size="19" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">0.04</text>
+    <rect x="276" y="105" width="68" height="31" fill="#006e70" stroke="none" stroke-width="1" rx="0" />
+    <text x="310.0" y="126.5" fill="#ffffff" font-size="19" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle" font-style="normal">0.96</text>
+    <rect x="208" y="105" width="136" height="31" fill="none" stroke="#647275" stroke-width="1.1" rx="0" />
+    <path d="M276 105v31" stroke="#afbabc" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <rect x="160" y="136" width="48" height="31" fill="#f0f3f3" stroke="none" stroke-width="1" rx="0" />
+    <text x="184" y="157" fill="#263236" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">car</text>
+    <rect x="208" y="136" width="68" height="31" fill="#435256" stroke="none" stroke-width="1" rx="0" />
+    <text x="242.0" y="157.5" fill="#ffffff" font-size="19" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle" font-style="normal">0.93</text>
+    <rect x="276" y="136" width="68" height="31" fill="#ffffff" stroke="none" stroke-width="1" rx="0" />
+    <text x="310.0" y="157.5" fill="#4c595c" font-size="19" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">0.07</text>
+    <rect x="208" y="136" width="136" height="31" fill="none" stroke="#647275" stroke-width="1.1" rx="0" />
+    <path d="M276 136v31" stroke="#afbabc" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M113 200V126Q113 120.5 119 120.5H157" stroke="#006e70" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-accent)" />
+    <path d="M390 200V157Q390 151.5 384 151.5H347" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <text x="252" y="190" fill="#4c595c" font-size="15" font-family="Helvetica, Arial, sans-serif" font-weight="normal" text-anchor="middle" font-style="normal">Stack rows</text>
+  </g>
+  <g id="student-output">
+    <text x="737.0" y="97" fill="#263236" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="normal" text-anchor="middle" font-style="normal">voiture</text>
+    <text x="805.0" y="97" fill="#006e70" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">rouge</text>
+    <rect x="655" y="105" width="48" height="31" fill="#d8efed" stroke="none" stroke-width="1" rx="0" />
+    <text x="679" y="126" fill="#006e70" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">red</text>
+    <rect x="703" y="105" width="68" height="31" fill="#ffffff" stroke="none" stroke-width="1" rx="0" />
+    <text x="737.0" y="126.5" fill="#4c595c" font-size="19" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">0.06</text>
+    <rect x="771" y="105" width="68" height="31" fill="#006e70" stroke="none" stroke-width="1" rx="0" />
+    <text x="805.0" y="126.5" fill="#ffffff" font-size="19" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle" font-style="normal">0.91</text>
+    <rect x="703" y="105" width="136" height="31" fill="none" stroke="#647275" stroke-width="1.1" rx="0" />
+    <path d="M771 105v31" stroke="#afbabc" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <rect x="655" y="136" width="48" height="31" fill="#f0f3f3" stroke="none" stroke-width="1" rx="0" />
+    <text x="679" y="157" fill="#263236" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">car</text>
+    <rect x="703" y="136" width="68" height="31" fill="#435256" stroke="none" stroke-width="1" rx="0" />
+    <text x="737.0" y="157.5" fill="#ffffff" font-size="19" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle" font-style="normal">0.89</text>
+    <rect x="771" y="136" width="68" height="31" fill="#ffffff" stroke="none" stroke-width="1" rx="0" />
+    <text x="805.0" y="157.5" fill="#4c595c" font-size="19" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">0.08</text>
+    <rect x="703" y="136" width="136" height="31" fill="none" stroke="#647275" stroke-width="1.1" rx="0" />
+    <path d="M771 136v31" stroke="#afbabc" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M747 201 V170" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+  </g>
+  <g id="teacher-red-path">
+    <rect x="65" y="201" width="70" height="27" fill="#ffffff" stroke="none" stroke-width="1" rx="0" />
+    <text x="100.0" y="220.5" fill="#4c595c" font-size="19" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">0.04</text>
+    <rect x="135" y="201" width="70" height="27" fill="#006e70" stroke="none" stroke-width="1" rx="0" />
+    <text x="170.0" y="220.5" fill="#ffffff" font-size="19" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle" font-style="normal">0.96</text>
+    <rect x="65" y="201" width="140" height="27" fill="none" stroke="#647275" stroke-width="1.1" rx="0" />
+    <path d="M135 201v27" stroke="#afbabc" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M135 246 V231" stroke="#006e70" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-accent)" />
+    <rect x="38" y="246" width="194" height="31" fill="#ffffff" stroke="#647275" stroke-width="1.25" rx="4" />
+    <text x="135.0" y="267.62" fill="#263236" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">Max per word</text>
+    <path d="M63 305v-10h60v10" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M93 295 V280" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <path d="M199 305 V280" stroke="#006e70" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-accent)" />
+    <text x="63" y="321" fill="#263236" font-size="23" font-family="Georgia, 'Times New Roman', serif" font-weight="400" text-anchor="middle" font-style="italic">σ</text>
+    <path d="M63 343 V325" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <path d="M63 405 V383" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="44.0" y="408" width="38" height="12" fill="#f0f3f3" stroke="#647275" stroke-width="1.15" rx="0" />
+    <path d="M53.5 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M63.0 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M72.5 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="63" y="442" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">▁</text>
+    <text x="123" y="321" fill="#263236" font-size="23" font-family="Georgia, 'Times New Roman', serif" font-weight="400" text-anchor="middle" font-style="italic">σ</text>
+    <path d="M123 343 V325" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <path d="M123 405 V383" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="104.0" y="408" width="38" height="12" fill="#f0f3f3" stroke="#647275" stroke-width="1.15" rx="0" />
+    <path d="M113.5 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M123.0 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M132.5 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="123" y="442" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">voiture</text>
+    <text x="199" y="321" fill="#006e70" font-size="23" font-family="Georgia, 'Times New Roman', serif" font-weight="400" text-anchor="middle" font-style="italic">σ</text>
+    <path d="M199 343 V325" stroke="#006e70" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-accent)" />
+    <path d="M199 405 V383" stroke="#006e70" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-accent)" />
+    <rect x="180.0" y="408" width="38" height="12" fill="#d8efed" stroke="#006e70" stroke-width="1.15" rx="0" />
+    <path d="M189.5 408v12" stroke="#006e70" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M199.0 408v12" stroke="#006e70" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M208.5 408v12" stroke="#006e70" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="199" y="442" fill="#006e70" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">▁rouge</text>
+    <path d="M135 469 V449" stroke="#006e70" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-accent)" />
+    <path d="M135 546 V518" stroke="#006e70" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-accent)" />
+    <rect x="25" y="546" width="220" height="81" fill="#ffffff" stroke="#afbabc" stroke-width="1.1" rx="5" />
+    <rect x="42.5" y="554" width="48" height="25" fill="#f0f3f3" stroke="none" stroke-width="1.2" rx="3" />
+    <text x="66.5" y="572" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">&lt;ws&gt;</text>
+    <rect x="94.5" y="554" width="36" height="25" fill="#d8efed" stroke="#006e70" stroke-width="1.2" rx="3" />
+    <text x="112.5" y="572" fill="#006e70" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">red</text>
+    <rect x="134.5" y="554" width="53" height="25" fill="#f0f3f3" stroke="none" stroke-width="1.2" rx="3" />
+    <text x="161.0" y="572" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">&lt;/ws&gt;</text>
+    <rect x="191.5" y="554" width="36" height="25" fill="#f0f3f3" stroke="none" stroke-width="1.2" rx="3" />
+    <text x="209.5" y="572" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">car</text>
+    <path d="M34 586h202" stroke="#afbabc" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <rect x="63" y="594" width="72" height="25" fill="#f0f3f3" stroke="none" stroke-width="1.2" rx="3" />
+    <text x="99.0" y="612" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">voiture</text>
+    <rect x="141" y="594" width="66" height="25" fill="#d8efed" stroke="#006e70" stroke-width="1.2" rx="3" />
+    <text x="174.0" y="612" fill="#006e70" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">rouge</text>
+  </g>
+  <g id="teacher-car-path">
+    <rect x="301" y="201" width="70" height="27" fill="#435256" stroke="none" stroke-width="1" rx="0" />
+    <text x="336.0" y="220.5" fill="#ffffff" font-size="19" font-family="Helvetica, Arial, sans-serif" font-weight="700" text-anchor="middle" font-style="normal">0.93</text>
+    <rect x="371" y="201" width="70" height="27" fill="#ffffff" stroke="none" stroke-width="1" rx="0" />
+    <text x="406.0" y="220.5" fill="#4c595c" font-size="19" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">0.07</text>
+    <rect x="301" y="201" width="140" height="27" fill="none" stroke="#647275" stroke-width="1.1" rx="0" />
+    <path d="M371 201v27" stroke="#afbabc" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M371 246 V231" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="274" y="246" width="194" height="31" fill="#ffffff" stroke="#647275" stroke-width="1.25" rx="4" />
+    <text x="371.0" y="267.62" fill="#263236" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">Max per word</text>
+    <path d="M299 305v-10h60v10" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M329 295 V280" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <path d="M435 305 V280" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <text x="299" y="321" fill="#263236" font-size="23" font-family="Georgia, 'Times New Roman', serif" font-weight="400" text-anchor="middle" font-style="italic">σ</text>
+    <path d="M299 343 V325" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <path d="M299 405 V383" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="280.0" y="408" width="38" height="12" fill="#f0f3f3" stroke="#647275" stroke-width="1.15" rx="0" />
+    <path d="M289.5 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M299.0 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M308.5 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="299" y="442" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">▁</text>
+    <text x="359" y="321" fill="#263236" font-size="23" font-family="Georgia, 'Times New Roman', serif" font-weight="400" text-anchor="middle" font-style="italic">σ</text>
+    <path d="M359 343 V325" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <path d="M359 405 V383" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="340.0" y="408" width="38" height="12" fill="#f0f3f3" stroke="#647275" stroke-width="1.15" rx="0" />
+    <path d="M349.5 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M359.0 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M368.5 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="359" y="442" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">voiture</text>
+    <text x="435" y="321" fill="#263236" font-size="23" font-family="Georgia, 'Times New Roman', serif" font-weight="400" text-anchor="middle" font-style="italic">σ</text>
+    <path d="M435 343 V325" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <path d="M435 405 V383" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="416.0" y="408" width="38" height="12" fill="#f0f3f3" stroke="#647275" stroke-width="1.15" rx="0" />
+    <path d="M425.5 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M435.0 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M444.5 408v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="435" y="442" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">▁rouge</text>
+    <path d="M371 469 V449" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <path d="M371 546 V518" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="261" y="546" width="220" height="81" fill="#ffffff" stroke="#afbabc" stroke-width="1.1" rx="5" />
+    <rect x="278.5" y="554" width="36" height="25" fill="#f0f3f3" stroke="none" stroke-width="1.2" rx="3" />
+    <text x="296.5" y="572" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">red</text>
+    <rect x="318.5" y="554" width="48" height="25" fill="#f0f3f3" stroke="none" stroke-width="1.2" rx="3" />
+    <text x="342.5" y="572" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">&lt;ws&gt;</text>
+    <rect x="370.5" y="554" width="36" height="25" fill="#f0f3f3" stroke="#647275" stroke-width="1.2" rx="3" />
+    <text x="388.5" y="572" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">car</text>
+    <rect x="410.5" y="554" width="53" height="25" fill="#f0f3f3" stroke="none" stroke-width="1.2" rx="3" />
+    <text x="437.0" y="572" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">&lt;/ws&gt;</text>
+    <path d="M270 586h202" stroke="#afbabc" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <rect x="299" y="594" width="72" height="25" fill="#f0f3f3" stroke="none" stroke-width="1.2" rx="3" />
+    <text x="335.0" y="612" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">voiture</text>
+    <rect x="377" y="594" width="66" height="25" fill="#f0f3f3" stroke="none" stroke-width="1.2" rx="3" />
+    <text x="410.0" y="612" fill="#263236" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">rouge</text>
+  </g>
+  <g id="teacher-shared-layers">
+    <rect x="25" y="344" width="456" height="36" fill="#f0f3f3" stroke="#647275" stroke-width="1.25" rx="4" />
+    <text x="253.0" y="368.8" fill="#263236" font-size="20" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">Shared linear head</text>
+    <rect x="25" y="470" width="456" height="45" fill="#f0f3f3" stroke="#647275" stroke-width="1.25" rx="4" />
+    <text x="253.0" y="499.64" fill="#263236" font-size="21" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">mDeBERTa-v3-base  ·  batched</text>
+  </g>
+  <g id="student-head">
+    <rect x="653" y="201" width="188" height="27" fill="#ffffff" stroke="#647275" stroke-width="1.25" rx="4" />
+    <text x="747.0" y="220.62" fill="#263236" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">Sigmoid</text>
+    <path d="M747 246 V231" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="594" y="246" width="306" height="31" fill="#f0f3f3" stroke="#647275" stroke-width="1.25" rx="4" />
+    <text x="747.0" y="268.98" fill="#263236" font-size="22" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">QKᵀ + b</text>
+    <path d="M632 292 V280" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="524" y="292" width="216" height="88" fill="#ffffff" stroke="#647275" stroke-width="1.25" rx="4" />
+    <rect x="554.0" y="300" width="62" height="12" fill="#d8efed" stroke="#006e70" stroke-width="1.15" rx="0" />
+    <path d="M569.5 300v12" stroke="#006e70" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M585.0 300v12" stroke="#006e70" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M600.5 300v12" stroke="#006e70" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="585" y="333" fill="#006e70" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">red</text>
+    <rect x="648.0" y="300" width="62" height="12" fill="#f0f3f3" stroke="#647275" stroke-width="1.15" rx="0" />
+    <path d="M663.5 300v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M679.0 300v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M694.5 300v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="679" y="333" fill="#4c595c" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">car</text>
+    <rect x="525.2" y="344" width="213.6" height="34.8" fill="#f0f3f3" stroke="none" stroke-width="1" rx="0" />
+    <path d="M525 344h214" stroke="#afbabc" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="632" y="368" fill="#263236" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">Q projection · 128D</text>
+    <path d="M632 398 V383" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="524" y="398" width="216" height="54" fill="#ffffff" stroke="#647275" stroke-width="1.25" rx="4" />
+    <text x="632" y="419" fill="#263236" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">Mean-pool source</text>
+    <text x="585" y="442" fill="#006e70" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">▁red</text>
+    <text x="679" y="442" fill="#4c595c" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">▁car</text>
+    <path d="M632 469 V455" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <path d="M862 292 V280" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="754" y="292" width="216" height="88" fill="#ffffff" stroke="#647275" stroke-width="1.25" rx="4" />
+    <rect x="784.0" y="300" width="62" height="12" fill="#f0f3f3" stroke="#647275" stroke-width="1.15" rx="0" />
+    <path d="M799.5 300v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M815.0 300v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M830.5 300v12" stroke="#647275" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="815" y="333" fill="#4c595c" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">voiture</text>
+    <rect x="878.0" y="300" width="62" height="12" fill="#d8efed" stroke="#006e70" stroke-width="1.15" rx="0" />
+    <path d="M893.5 300v12" stroke="#006e70" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M909.0 300v12" stroke="#006e70" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <path d="M924.5 300v12" stroke="#006e70" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="909" y="333" fill="#006e70" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">rouge</text>
+    <rect x="755.2" y="344" width="213.6" height="34.8" fill="#f0f3f3" stroke="none" stroke-width="1" rx="0" />
+    <path d="M755 344h214" stroke="#afbabc" stroke-width="0.9" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="862" y="368" fill="#263236" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">K projection · 128D</text>
+    <path d="M862 398 V383" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="754" y="398" width="216" height="54" fill="#ffffff" stroke="#647275" stroke-width="1.25" rx="4" />
+    <text x="862" y="419" fill="#263236" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">Mean-pool target</text>
+    <text x="815" y="442" fill="#4c595c" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">▁  voiture</text>
+    <text x="909" y="442" fill="#006e70" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">▁rouge</text>
+    <path d="M862 469 V455" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+  </g>
+  <g id="student-encoder-and-input">
+    <rect x="518" y="470" width="458" height="45" fill="#f0f3f3" stroke="#647275" stroke-width="1.25" rx="4" />
+    <text x="747.0" y="499.64" fill="#263236" font-size="21" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">mDeBERTa-v3-base  ·  once</text>
+    <path d="M747 546 V518" stroke="#647275" stroke-width="1.55" fill="none" stroke-linejoin="round" stroke-linecap="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="518" y="546" width="458" height="81" fill="#ffffff" stroke="#afbabc" stroke-width="1.1" rx="5" />
+    <path d="M747 557v59" stroke="#afbabc" stroke-width="1" fill="none" stroke-linejoin="round" stroke-linecap="round" />
+    <text x="632" y="572" fill="#4c595c" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="normal" text-anchor="middle" font-style="normal">Source</text>
+    <rect x="545" y="585" width="80" height="25" fill="#d8efed" stroke="#006e70" stroke-width="1.2" rx="3" />
+    <text x="585.0" y="603" fill="#006e70" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">red</text>
+    <rect x="639" y="585" width="80" height="25" fill="#f0f3f3" stroke="none" stroke-width="1.2" rx="3" />
+    <text x="679.0" y="603" fill="#263236" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">car</text>
+    <text x="862" y="572" fill="#4c595c" font-size="16" font-family="Helvetica, Arial, sans-serif" font-weight="normal" text-anchor="middle" font-style="normal">Target</text>
+    <rect x="775" y="585" width="80" height="25" fill="#f0f3f3" stroke="none" stroke-width="1.2" rx="3" />
+    <text x="815.0" y="603" fill="#263236" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="400" text-anchor="middle" font-style="normal">voiture</text>
+    <rect x="869" y="585" width="80" height="25" fill="#d8efed" stroke="#006e70" stroke-width="1.2" rx="3" />
+    <text x="909.0" y="603" fill="#006e70" font-size="18" font-family="Helvetica, Arial, sans-serif" font-weight="600" text-anchor="middle" font-style="normal">rouge</text>
+  </g>
+<g id="panel-summaries" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#263236">
+    <text x="24" y="650">
+      <tspan x="24">Marking “red” gives the first row. Its 0.96 score for</tspan>
+      <tspan x="24" dy="24">“rouge” is the highest of that word’s subword scores.</tspan>
+      <tspan x="24" dy="24">Marking “car” gives the second row.</tspan>
+    </text>
+    <text x="518" y="650">
+      <tspan x="518">The student reads both sentences together once and</tspan>
+      <tspan x="518" dy="24">averages each word’s subword vectors. Its head scores</tspan>
+      <tspan x="518" dy="24">all four word pairs at once, giving “red” ↔ “rouge” 0.91.</tspan>
+    </text>
+  </g>
+<g id="training" transform="translate(0 86)">
+  <g id="training-title">
+    <path d="M24 650H976" fill="none" stroke="#afbabc" stroke-width="1.5" stroke-linejoin="round" />
+    <text x="24" y="686" font-family="Georgia, 'Times New Roman', serif" font-size="26" text-anchor="start" font-weight="400" fill="#263236" font-style="italic">(d)</text>
+    <text x="68" y="686" font-family="Georgia, 'Times New Roman', serif" font-size="31" text-anchor="start" font-weight="700" fill="#263236" font-style="normal">Training the word-pair student</text>
+  </g>
+  <g id="training-update">
+    <rect x="337" y="704" width="326" height="34" fill="#f0f3f3" stroke="#647275" stroke-width="1.1" rx="4" />
+    <text x="500.0" y="727.0" font-family="Helvetica, Arial, sans-serif" font-size="19" text-anchor="middle" font-weight="600" fill="#263236" font-style="normal">Update student encoder and head</text>
+    <path d="M500 758V740" fill="none" stroke="#647275" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="323" y="758" width="354" height="36" fill="#f0f3f3" stroke="#647275" stroke-width="1.1" rx="4" />
+    <text x="500.0" y="782.0" font-family="Helvetica, Arial, sans-serif" font-size="21" text-anchor="middle" font-weight="600" fill="#263236" font-style="normal">L = λ L<tspan dy="5" font-size="14">teacher</tspan>
+      <tspan dy="-5"> + (1 − λ) L</tspan>
+      <tspan dy="5" font-size="14">gold</tspan>
+      <tspan dy="-5" />
+    </text>
+    <text x="695" y="782" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="start" font-weight="400" fill="#4c595c" font-style="normal">λ = 0.5 by default</text>
+  </g>
+  <g id="training-losses">
+    <path d="M280 820V810H366V797" fill="none" stroke="#647275" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="140" y="820" width="280" height="48" fill="white" stroke="#647275" stroke-width="1.1" rx="4" />
+    <text x="280" y="839" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="middle" font-weight="600" fill="#263236" font-style="normal">Teacher loss</text>
+    <text x="280" y="859" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="400" fill="#4c595c" font-style="normal">BCEWithLogits(Z, P)</text>
+    <path d="M720 820V810H634V797" fill="none" stroke="#647275" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <rect x="580" y="820" width="280" height="48" fill="white" stroke="#647275" stroke-width="1.1" rx="4" />
+    <text x="720" y="839" font-family="Helvetica, Arial, sans-serif" font-size="18" text-anchor="middle" font-weight="600" fill="#263236" font-style="normal">Gold loss</text>
+    <text x="720" y="859" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="400" fill="#4c595c" font-style="normal">BCEWithLogits(Z, Y)</text>
+  </g>
+  <g id="training-inputs">
+    <path d="M169 904V871" fill="none" stroke="#647275" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <path d="M464 904V886H379V871" fill="none" stroke="#647275" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <path d="M536 904V886H621V871" fill="none" stroke="#647275" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <path d="M831 904V871" fill="none" stroke="#647275" stroke-width="1.5" stroke-linejoin="round" marker-end="url(#binaryalign-teacher-student-tip-ink)" />
+    <text x="95" y="921" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="end" font-weight="400" fill="#006e70" font-style="normal">red</text>
+    <rect x="103" y="904" width="66" height="24" fill="white" stroke="#afbabc" stroke-width="1.1" rx="0" />
+    <text x="136" y="921" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="400" fill="#263236" font-style="normal">0.04</text>
+    <rect x="169" y="904" width="66" height="24" fill="#006e70" stroke="#afbabc" stroke-width="1.1" rx="0" />
+    <text x="202" y="921" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="400" fill="white" font-style="normal">0.96</text>
+    <text x="95" y="945" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="end" font-weight="400" fill="#4c595c" font-style="normal">car</text>
+    <rect x="103" y="928" width="66" height="24" fill="white" stroke="#afbabc" stroke-width="1.1" rx="0" />
+    <text x="136" y="945" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="400" fill="#263236" font-style="normal">0.93</text>
+    <rect x="169" y="928" width="66" height="24" fill="white" stroke="#afbabc" stroke-width="1.1" rx="0" />
+    <text x="202" y="945" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="400" fill="#263236" font-style="normal">0.07</text>
+    <text x="136" y="972" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="400" fill="#4c595c" font-style="normal">voiture</text>
+    <text x="202" y="972" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="400" fill="#006e70" font-style="normal">rouge</text>
+    <text x="169" y="1001" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="600" fill="#263236" font-style="normal">P · Frozen teacher</text>
+    <text x="169" y="1024" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="400" fill="#4c595c" font-style="normal">Cached probabilities from (a)</text>
+    <text x="426" y="921" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="end" font-weight="400" fill="#006e70" font-style="normal">red</text>
+    <rect x="434" y="904" width="66" height="24" fill="white" stroke="#afbabc" stroke-width="1.1" rx="0" />
+    <text x="467" y="921" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="400" fill="#263236" font-style="normal">z₁₁</text>
+    <rect x="500" y="904" width="66" height="24" fill="#006e70" stroke="#afbabc" stroke-width="1.1" rx="0" />
+    <text x="533" y="921" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="400" fill="white" font-style="normal">z₁₂</text>
+    <text x="426" y="945" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="end" font-weight="400" fill="#4c595c" font-style="normal">car</text>
+    <rect x="434" y="928" width="66" height="24" fill="white" stroke="#afbabc" stroke-width="1.1" rx="0" />
+    <text x="467" y="945" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="400" fill="#263236" font-style="normal">z₂₁</text>
+    <rect x="500" y="928" width="66" height="24" fill="white" stroke="#afbabc" stroke-width="1.1" rx="0" />
+    <text x="533" y="945" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="400" fill="#263236" font-style="normal">z₂₂</text>
+    <text x="467" y="972" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="400" fill="#4c595c" font-style="normal">voiture</text>
+    <text x="533" y="972" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="400" fill="#006e70" font-style="normal">rouge</text>
+    <text x="500" y="1001" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="600" fill="#263236" font-style="normal">Z · Student</text>
+    <text x="500" y="1024" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="400" fill="#4c595c" font-style="normal">Logits from QKᵀ + b in (b)</text>
+    <text x="757" y="921" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="end" font-weight="400" fill="#006e70" font-style="normal">red</text>
+    <rect x="765" y="904" width="66" height="24" fill="white" stroke="#afbabc" stroke-width="1.1" rx="0" />
+    <text x="798" y="921" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="400" fill="#263236" font-style="normal">0</text>
+    <rect x="831" y="904" width="66" height="24" fill="#006e70" stroke="#afbabc" stroke-width="1.1" rx="0" />
+    <text x="864" y="921" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="400" fill="white" font-style="normal">1</text>
+    <text x="757" y="945" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="end" font-weight="400" fill="#4c595c" font-style="normal">car</text>
+    <rect x="765" y="928" width="66" height="24" fill="#435256" stroke="#afbabc" stroke-width="1.1" rx="0" />
+    <text x="798" y="945" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="400" fill="white" font-style="normal">1</text>
+    <rect x="831" y="928" width="66" height="24" fill="white" stroke="#afbabc" stroke-width="1.1" rx="0" />
+    <text x="864" y="945" font-family="Helvetica, Arial, sans-serif" font-size="17" text-anchor="middle" font-weight="400" fill="#263236" font-style="normal">0</text>
+    <text x="798" y="972" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="400" fill="#4c595c" font-style="normal">voiture</text>
+    <text x="864" y="972" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="400" fill="#006e70" font-style="normal">rouge</text>
+    <text x="831" y="1001" font-family="Helvetica, Arial, sans-serif" font-size="20" text-anchor="middle" font-weight="600" fill="#263236" font-style="normal">Y · Gold links</text>
+    <text x="831" y="1024" font-family="Helvetica, Arial, sans-serif" font-size="16" text-anchor="middle" font-weight="400" fill="#4c595c" font-style="normal">Annotated word pairs</text>
+  </g>
+  <g id="caption">
+    <path d="M24 1044H976" fill="none" stroke="#263236" stroke-width="1.5" stroke-linejoin="round" />
+    <text x="24" y="1070" font-family="Georgia, 'Times New Roman', serif" font-size="17" text-anchor="start" font-weight="400" fill="#263236" font-style="normal">Scores are illustrative. The teacher caches each word’s highest subword probability. Inference applies a cutoff to select links.</text>
+    <text x="24" y="1095" font-family="Georgia, 'Times New Roman', serif" font-size="17" text-anchor="start" font-weight="400" fill="#263236" font-style="normal">At initialization, the student copies the teacher encoder. During training, both losses use the same student logits.</text>
+    <text x="24" y="1120" font-family="Georgia, 'Times New Roman', serif" font-size="17" text-anchor="start" font-weight="400" fill="#263236" font-style="normal">Each loss averages binary cross-entropy over eligible pairs. The gold loss uses visible, labeled pairs. The teacher</text>
+    <text x="24" y="1145" font-family="Georgia, 'Times New Roman', serif" font-size="17" text-anchor="start" font-weight="400" fill="#263236" font-style="normal">loss uses the subset with a cached score. If none have a teacher score, the student uses the gold loss alone.</text>
+  </g>
+</g>
+<path d="M997 17V1224" fill="none" stroke="#647275" stroke-width="1.4" />
+<text x="1019" y="35" font-size="30" text-anchor="start" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">(c)  Partner-count student</text>
+<text x="1019" y="62" font-size="19" text-anchor="start" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Proposed architecture   ·   red car ↔ voiture rouge   ·   one sentence pair, batch axis omitted</text>
+<path d="M1019 74H1976" fill="none" stroke="#647275" stroke-width="1.4" />
+<text x="1475.5" y="98" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">voiture</text>
+<text x="1546.5" y="98" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">rouge</text>
+<text x="1432" y="124.8" font-size="16" text-anchor="end" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">red</text>
+<rect x="1440" y="105" width="71" height="30" fill="#fff" stroke="#afbabc"/>
+<text x="1475.5" y="125.4" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">p₁₁</text>
+<rect x="1511" y="105" width="71" height="30" fill="#d8efed" stroke="#afbabc"/>
+<text x="1546.5" y="125.4" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">p₁₂</text>
+<text x="1432" y="154.8" font-size="16" text-anchor="end" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">car</text>
+<rect x="1440" y="135" width="71" height="30" fill="#fff" stroke="#afbabc"/>
+<text x="1475.5" y="155.4" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">p₂₁</text>
+<rect x="1511" y="135" width="71" height="30" fill="#d8efed" stroke="#afbabc"/>
+<text x="1546.5" y="155.4" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">p₂₂</text>
+<text x="1630" y="126" font-size="19" text-anchor="start" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">Link probabilities  [2 × 2]</text>
+<text x="1630" y="153" font-size="17" text-anchor="start" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">P = sigmoid(A), elementwise</text>
+<path d="M1500 199V168" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<rect x="1040" y="199" width="920" height="68" rx="4" fill="#d8efed" stroke="#006e70"/>
+<text x="1500" y="227" font-size="22" text-anchor="middle" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">Adjusted logits   A = Z + Δ     [2 × 2]</text>
+<text x="1500" y="253" font-size="18" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Each cell receives its own signed correction before thresholding.</text>
+<path d="M1500 299V269" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<rect x="1040" y="299" width="920" height="68" rx="4" fill="#d8efed" stroke="#006e70"/>
+<text x="1500" y="327" font-size="22" text-anchor="middle" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">Shared per-pair MLP     11 → 16 → 1</text>
+<text x="1500" y="353" font-size="18" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Linear → ReLU → Linear, then squeeze the final axis:  [2 × 2 × 11] → Δ [2 × 2].</text>
+<path d="M1500 399V369" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<rect x="1040" y="399" width="920" height="73" rx="4" fill="#d8efed" stroke="#006e70"/>
+<text x="1500" y="427" font-size="22" text-anchor="middle" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">Concatenate 11 features for each link (i, j)     [2 × 2 × 11]</text>
+<text x="1500" y="453" font-size="18" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Base logit (1)  +  row and column gaps (2)  +  source count probabilities (4)  +  target count probabilities (4)</text>
+<path d="M1180 511V475" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<path d="M1500 511V475" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<path d="M1820 511V475" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<rect x="1020" y="511" width="307" height="171" rx="4" fill="#f0f3f3" stroke="#647275"/>
+<rect x="1342" y="511" width="307" height="171" rx="4" fill="#d8efed" stroke="#006e70"/>
+<rect x="1664" y="511" width="307" height="171" rx="4" fill="#d8efed" stroke="#006e70"/>
+<text x="1174" y="540" font-size="21" text-anchor="middle" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">Base scores and gaps</text>
+<text x="1174" y="574" font-size="18" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Z = QKᵀ + b     [2 × 2]</text>
+<text x="1174" y="608" font-size="17" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Row gap = zᵢⱼ − best other in row</text>
+<text x="1174" y="636" font-size="17" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Col gap = zᵢⱼ − best other in col</text>
+<text x="1174" y="664" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Three grids, each [2 × 2]</text>
+<text x="1495" y="540" font-size="20" text-anchor="middle" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">Source count probabilities</text>
+<text x="1448.0" y="572" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">0</text>
+<text x="1498.0" y="572" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">1</text>
+<text x="1548.0" y="572" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">2</text>
+<text x="1598.0" y="572" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">3+</text>
+<text x="1415" y="595.5" font-size="16" text-anchor="end" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">red</text>
+<rect x="1423" y="579" width="50" height="25" fill="#fff" stroke="#afbabc"/>
+<text x="1448.0" y="596.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.02</text>
+<rect x="1473" y="579" width="50" height="25" fill="#d8efed" stroke="#afbabc"/>
+<text x="1498.0" y="596.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.93</text>
+<rect x="1523" y="579" width="50" height="25" fill="#fff" stroke="#afbabc"/>
+<text x="1548.0" y="596.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.04</text>
+<rect x="1573" y="579" width="50" height="25" fill="#fff" stroke="#afbabc"/>
+<text x="1598.0" y="596.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.01</text>
+<text x="1415" y="620.5" font-size="16" text-anchor="end" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">car</text>
+<rect x="1423" y="604" width="50" height="25" fill="#fff" stroke="#afbabc"/>
+<text x="1448.0" y="621.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.03</text>
+<rect x="1473" y="604" width="50" height="25" fill="#d8efed" stroke="#afbabc"/>
+<text x="1498.0" y="621.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.90</text>
+<rect x="1523" y="604" width="50" height="25" fill="#fff" stroke="#afbabc"/>
+<text x="1548.0" y="621.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.05</text>
+<rect x="1573" y="604" width="50" height="25" fill="#fff" stroke="#afbabc"/>
+<text x="1598.0" y="621.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.02</text>
+<text x="1495" y="659" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">One distribution per word  [2 × 4]</text>
+<text x="1817" y="540" font-size="20" text-anchor="middle" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">Target count probabilities</text>
+<text x="1770.0" y="572" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">0</text>
+<text x="1820.0" y="572" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">1</text>
+<text x="1870.0" y="572" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">2</text>
+<text x="1920.0" y="572" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">3+</text>
+<text x="1737" y="595.5" font-size="16" text-anchor="end" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">voiture</text>
+<rect x="1745" y="579" width="50" height="25" fill="#fff" stroke="#afbabc"/>
+<text x="1770.0" y="596.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.01</text>
+<rect x="1795" y="579" width="50" height="25" fill="#d8efed" stroke="#afbabc"/>
+<text x="1820.0" y="596.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.94</text>
+<rect x="1845" y="579" width="50" height="25" fill="#fff" stroke="#afbabc"/>
+<text x="1870.0" y="596.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.04</text>
+<rect x="1895" y="579" width="50" height="25" fill="#fff" stroke="#afbabc"/>
+<text x="1920.0" y="596.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.01</text>
+<text x="1737" y="620.5" font-size="16" text-anchor="end" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">rouge</text>
+<rect x="1745" y="604" width="50" height="25" fill="#fff" stroke="#afbabc"/>
+<text x="1770.0" y="621.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.03</text>
+<rect x="1795" y="604" width="50" height="25" fill="#d8efed" stroke="#afbabc"/>
+<text x="1820.0" y="621.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.92</text>
+<rect x="1845" y="604" width="50" height="25" fill="#fff" stroke="#afbabc"/>
+<text x="1870.0" y="621.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.04</text>
+<rect x="1895" y="604" width="50" height="25" fill="#fff" stroke="#afbabc"/>
+<text x="1920.0" y="621.0" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">.01</text>
+<text x="1817" y="659" font-size="16" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">One distribution per word  [2 × 4]</text>
+<path d="M1174 718V686" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<path d="M1495 718V686" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<path d="M1817 718V686" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<rect x="1020" y="718" width="307" height="75" rx="4" fill="#f0f3f3" stroke="#647275"/>
+<text x="1173" y="748" font-size="20" text-anchor="middle" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">Q = SWq,  K = TWk</text>
+<text x="1173" y="775" font-size="17" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Wq, Wk each [768 × 128]</text>
+<rect x="1342" y="718" width="307" height="75" rx="4" fill="#f0f3f3" stroke="#647275"/>
+<text x="1495" y="748" font-size="20" text-anchor="middle" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">S · Ws + bs  [2 × 4]</text>
+<text x="1495" y="775" font-size="17" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Softmax across four count bins</text>
+<rect x="1664" y="718" width="307" height="75" rx="4" fill="#f0f3f3" stroke="#647275"/>
+<text x="1817" y="748" font-size="20" text-anchor="middle" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">T · Wt + bt  [2 × 4]</text>
+<text x="1817" y="775" font-size="17" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Softmax across four count bins</text>
+<path d="M1174 825V795" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<path d="M1495 825V795" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<path d="M1817 825V795" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<rect x="1020" y="825" width="951" height="73" rx="4" fill="#f0f3f3" stroke="#647275"/>
+<text x="1495" y="855" font-size="21" text-anchor="middle" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">Mean-pool subwords within each word</text>
+<text x="1495" y="881" font-size="17" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Source vectors S [2 × 768]   ·   Target vectors T [2 × 768]   ·   Base scorer uses both; count heads use their own side.</text>
+<path d="M1500 930V900" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<rect x="1020" y="930" width="951" height="44" rx="4" fill="#f0f3f3" stroke="#647275"/>
+<text x="1495" y="959" font-size="20" text-anchor="middle" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">mDeBERTa-v3-base   ·   one unmarked encoding   ·   hidden states [subwords × 768]</text>
+<path d="M1500 1005V976" fill="none" stroke="#647275" stroke-width="1.4" marker-end="url(#binaryalign-teacher-student-tip-ink)"/>
+<text x="1500" y="1028" font-size="20" text-anchor="middle" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Source   [ red | car ]                           Target   [ voiture | rouge ]</text>
+<path d="M1019 1052H1976" fill="none" stroke="#647275" stroke-width="1.4" />
+<text x="1020" y="1084" font-size="24" text-anchor="start" font-weight="600" font-family="Helvetica, Arial, sans-serif" fill="#263236">Training the proposed head</text>
+<text x="1020" y="1117" font-size="17" text-anchor="start" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Count labels come from row and column sums of reliable gold links. Train both classifiers with cross-entropy.</text>
+<text x="1020" y="1147" font-size="17" text-anchor="start" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Train the adjusted logits with link loss. Add the score-weighted ranking loss below for each sure link.</text>
+<text x="1020" y="1177" font-size="17" text-anchor="start" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Zero-initialize the final MLP layer. At initialization, the proposed student reproduces the base link scores.</text>
+<text x="1020" y="1217" font-size="16" text-anchor="start" font-weight="400" font-family="Helvetica, Arial, sans-serif" fill="#263236">Count probabilities are illustrative. Each source distribution repeats across its row; each target distribution repeats down its column.</text><g id="weighted-ranking-training"><path d="M24 1240H1976" stroke="#263236"/><text x="24" y="1280" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="600" fill="#263236">(f)  Score-weighted competitors during training</text><text x="24" y="1312" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="400" fill="#263236">Example row for “not” in “I do not know” ↔ “je ne sais pas”. Repeat for each sure link, then repeat down columns.</text><rect x="25" y="1337" width="205" height="38" fill="#e6eeee" stroke="#afbabc"/><text x="37" y="1363" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#263236">Target word</text><rect x="230" y="1337" width="215" height="38" fill="#e6eeee" stroke="#afbabc"/><text x="242" y="1363" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#263236">ne</text><rect x="445" y="1337" width="215" height="38" fill="#e6eeee" stroke="#afbabc"/><text x="457" y="1363" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#263236">pas</text><rect x="660" y="1337" width="215" height="38" fill="#e6eeee" stroke="#afbabc"/><text x="672" y="1363" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#263236">sais</text><rect x="875" y="1337" width="215" height="38" fill="#e6eeee" stroke="#afbabc"/><text x="887" y="1363" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#263236">je</text><text x="37" y="1405" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">Training role</text><text x="242" y="1405" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">Sure link to train</text><text x="457" y="1405" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">Other sure link</text><text x="672" y="1405" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">Reliable negative</text><text x="887" y="1405" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">Reliable negative</text><text x="37" y="1446" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">Example logit</text><text x="242" y="1446" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">1.0</text><text x="457" y="1446" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">4.0</text><text x="672" y="1446" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">2.0</text><text x="887" y="1446" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">−1.0</text><text x="37" y="1487" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">Term in sum</text><text x="242" y="1487" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">Reference score</text><text x="457" y="1487" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">Excluded</text><text x="672" y="1487" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">exp(2 − 1) ≈ 2.72</text><text x="887" y="1487" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">exp(−1 − 1) ≈ 0.14</text><text x="25" y="1540" font-family="Helvetica, Arial, sans-serif" font-size="20" font-weight="600" fill="#263236">With T = 1, the stronger false link contributes about 20× as much as the weaker false link.</text><text x="25" y="1575" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">For the next sure link, “pas” becomes the reference and “ne” is excluded. Possible-only links are also excluded.</text><text x="1130" y="1360" font-family="Helvetica, Arial, sans-serif" font-size="23" font-weight="600" fill="#263236">Add a ranking term to binary link loss</text><text x="1130" y="1405" font-family="Helvetica, Arial, sans-serif" font-size="26" font-weight="600" fill="#263236">L = log(1 + Σ exp((false logit − sure logit) / T))</text><text x="1130" y="1444" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#263236">Sum over reliable negatives sharing the row or column.</text><text x="1130" y="1475" font-family="Helvetica, Arial, sans-serif" font-size="19" font-weight="400" fill="#263236">Lower temperature T concentrates weight on the hardest negatives.</text><text x="1130" y="1530" font-family="Helvetica, Arial, sans-serif" font-size="22" font-weight="600" fill="#263236">Inference uses the score matrix alone</text><text x="1130" y="1562" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">Optional alternative to each gap in (c): sum sigmoid((other logit −</text><text x="1130" y="1587" font-family="Helvetica, Arial, sans-serif" font-size="18" font-weight="400" fill="#263236">candidate logit) / T) over all other words. This gives a soft competitor count.</text></g><g id="rank-loss-and-weights"><text x="2040" y="38" font-family="Helvetica,Arial,sans-serif" font-size="30" font-weight="600" fill="#263236">Training branch</text><text x="2040" y="68" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="400" fill="#263236">Follow A before the sigmoid. Gold annotations enter here.</text><rect x="2040" y="199" width="280" height="68" rx="3" fill="#e4f3f1" stroke="#718384"/><text x="2053" y="226" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="600" fill="#263236">A   [m × n]</text><text x="2053" y="252" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#263236">Adjusted logits from panel (c)</text><rect x="2360" y="199" width="290" height="68" rx="3" fill="#e4f3f1" stroke="#718384"/><text x="2373" y="226" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="600" fill="#263236">Gold masks   [m × n]</text><text x="2373" y="252" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#263236">Sure links and reliable negatives</text><path d="M1960 234H2035" stroke="#006e70" stroke-width="2" fill="none" marker-end="url(#binaryalign-teacher-student-tip-accent)"/><path d="M2180 267V306" stroke="#006e70" stroke-width="2" fill="none" marker-end="url(#binaryalign-teacher-student-tip-accent)"/><path d="M2505 267V306" stroke="#006e70" stroke-width="2" fill="none" marker-end="url(#binaryalign-teacher-student-tip-accent)"/><rect x="2040" y="310" width="610" height="68" rx="3" fill="#e4f3f1" stroke="#718384"/><text x="2053" y="337" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="600" fill="#263236">Gather one sure logit and its eligible competitors</text><text x="2053" y="363" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#263236">Row pass: one training anchor per sure edge (i, j). Column pass: transpose.</text><path d="M2340 378V414" stroke="#006e70" stroke-width="2" fill="none" marker-end="url(#binaryalign-teacher-student-tip-accent)"/><rect x="2040" y="418" width="610" height="68" rx="3" fill="#e4f3f1" stroke="#718384"/><text x="2053" y="445" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="600" fill="#263236">Broadcast subtraction and score weighting</text><text x="2053" y="471" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#263236">For E sure edges: positive [E × 1], row logits and negative mask [E × n].</text><text x="2054" y="516" font-family="Helvetica,Arial,sans-serif" font-size="18" font-weight="400" fill="#263236">W = mask ⊙ exp((row logits − positive) / temperature)     [E × n]</text><path d="M2340 528V556" stroke="#006e70" stroke-width="2" fill="none" marker-end="url(#binaryalign-teacher-student-tip-accent)"/><rect x="2040" y="560" width="610" height="68" rx="3" fill="#e4f3f1" stroke="#718384"/><text x="2053" y="587" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="600" fill="#263236">Sum across candidates → log(1 + sum) → mean</text><text x="2053" y="613" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#263236">[E × n] → [E] → scalar. Repeat with column competitors [E × m].</text><path d="M2340 628V661" stroke="#006e70" stroke-width="2" fill="none" marker-end="url(#binaryalign-teacher-student-tip-accent)"/><rect x="2040" y="665" width="610" height="68" rx="3" fill="#e4f3f1" stroke="#718384"/><text x="2053" y="692" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="600" fill="#263236">Lrank = mean of row and column losses</text><text x="2053" y="718" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#263236">Add λrank Lrank to link BCE and the count-classification losses.</text><text x="2040" y="773" font-family="Helvetica,Arial,sans-serif" font-size="26" font-weight="600" fill="#263236">Learned weights inside panel (c)</text><text x="2040" y="805" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#263236">Shapes below omit the batch axis. Tiles show tensor axes schematically.</text><text x="2040" y="840" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="600" fill="#263236">Source and target count classifiers</text><rect x="2050" y="868" width="13" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2064" y="868" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2078" y="868" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2092" y="868" width="13" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2106" y="868" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2120" y="868" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2050" y="882" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2064" y="882" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2078" y="882" width="13" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2092" y="882" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2106" y="882" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2120" y="882" width="13" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><text x="2165" y="895" font-family="Helvetica,Arial,sans-serif" font-size="23" font-weight="400" fill="#263236">×</text><rect x="2210" y="858" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2223" y="858" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2236" y="858" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2249" y="858" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2210" y="867" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2223" y="867" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2236" y="867" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2249" y="867" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2210" y="876" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2223" y="876" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2236" y="876" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2249" y="876" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2210" y="885" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2223" y="885" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2236" y="885" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2249" y="885" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2210" y="894" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2223" y="894" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2236" y="894" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2249" y="894" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2210" y="903" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2223" y="903" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2236" y="903" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2249" y="903" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><path d="M2290 887h52" stroke="#006e70" stroke-width="2" fill="none" marker-end="url(#binaryalign-teacher-student-tip-accent)"/><rect x="2370" y="867" width="15" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2386" y="867" width="15" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2402" y="867" width="15" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2418" y="867" width="15" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2370" y="881" width="15" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2386" y="881" width="15" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2402" y="881" width="15" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2418" y="881" width="15" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><text x="2040" y="945" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="400" fill="#263236">[words × 768]  ·  [768 × 4]  +  [4]</text><text x="2040" y="977" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="400" fill="#263236">→ [words × 4] → softmax over counts</text><text x="2040" y="1014" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#263236">Separate Ws and Wt. Each word gets the same classifier on its side.</text><text x="2040" y="1100" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="600" fill="#263236">Shared correction MLP, first layer</text><rect x="2050" y="1128" width="13" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2064" y="1128" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2078" y="1128" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2092" y="1128" width="13" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2106" y="1128" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2120" y="1128" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2050" y="1142" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2064" y="1142" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2078" y="1142" width="13" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2092" y="1142" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2106" y="1142" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2120" y="1142" width="13" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><text x="2165" y="1155" font-family="Helvetica,Arial,sans-serif" font-size="23" font-weight="400" fill="#263236">×</text><rect x="2210" y="1118" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2223" y="1118" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2236" y="1118" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2249" y="1118" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2210" y="1127" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2223" y="1127" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2236" y="1127" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2249" y="1127" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2210" y="1136" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2223" y="1136" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2236" y="1136" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2249" y="1136" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2210" y="1145" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2223" y="1145" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2236" y="1145" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2249" y="1145" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2210" y="1154" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2223" y="1154" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2236" y="1154" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2249" y="1154" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2210" y="1163" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2223" y="1163" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2236" y="1163" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2249" y="1163" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><path d="M2290 1147h52" stroke="#006e70" stroke-width="2" fill="none" marker-end="url(#binaryalign-teacher-student-tip-accent)"/><rect x="2370" y="1127" width="15" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2386" y="1127" width="15" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2402" y="1127" width="15" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2418" y="1127" width="15" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2370" y="1141" width="15" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2386" y="1141" width="15" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2402" y="1141" width="15" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2418" y="1141" width="15" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><text x="2040" y="1205" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="400" fill="#263236">[m × n × 11]  ·  [11 × 16]  +  [16]</text><text x="2040" y="1237" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="400" fill="#263236">→ [m × n × 16] → ReLU</text><text x="2040" y="1274" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#263236">The same weight matrix acts on the last axis of every candidate link.</text><text x="2040" y="1350" font-family="Helvetica,Arial,sans-serif" font-size="22" font-weight="600" fill="#263236">Shared correction MLP, final layer</text><rect x="2050" y="1378" width="13" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2064" y="1378" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2078" y="1378" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2092" y="1378" width="13" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2106" y="1378" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2120" y="1378" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2050" y="1392" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2064" y="1392" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2078" y="1392" width="13" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2092" y="1392" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2106" y="1392" width="13" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2120" y="1392" width="13" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><text x="2165" y="1405" font-family="Helvetica,Arial,sans-serif" font-size="23" font-weight="400" fill="#263236">×</text><rect x="2210" y="1368" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2210" y="1377" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2210" y="1386" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2210" y="1395" width="12" height="8" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2210" y="1404" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><rect x="2210" y="1413" width="12" height="8" rx="3" fill="#e4f3f1" stroke="#718384"/><path d="M2290 1397h52" stroke="#006e70" stroke-width="2" fill="none" marker-end="url(#binaryalign-teacher-student-tip-accent)"/><rect x="2370" y="1377" width="15" height="13" rx="3" fill="#b5dcd9" stroke="#718384"/><rect x="2370" y="1391" width="15" height="13" rx="3" fill="#e4f3f1" stroke="#718384"/><text x="2040" y="1455" font-family="Helvetica,Arial,sans-serif" font-size="20" font-weight="400" fill="#263236">[m × n × 16]  ·  [16 × 1]  +  [1]</text><text x="2040" y="1487" font-family="Helvetica,Arial,sans-serif" font-size="19" font-weight="400" fill="#263236">→ [m × n × 1] → squeeze → Δ [m × n]</text><text x="2040" y="1524" font-family="Helvetica,Arial,sans-serif" font-size="16" font-weight="400" fill="#263236">Initialize this weight column and its bias to zero.</text></g></svg>

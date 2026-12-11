@@ -1,0 +1,25 @@
+run:
+  name: partner_count_student
+  runs_dir: ./runs
+  student_checkpoint: ../babeling/artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt
+  resume: null
+  device: auto
+  seed: 17
+model:
+  architecture: partner_count_student
+  backbone: microsoft/mdeberta-v3-base
+  max_length: 256
+data:
+  train_manifest: datasets/prepared/train/manifest.json
+  valid_manifest: datasets/prepared/valid/manifest.json
+  test_manifest: datasets/prepared/test/manifest.json
+  add_reverse: true
+train:
+  epochs: 3
+  batch_size: 4
+  backbone_lr: 0.00001
+  head_lr: 0.0002
+  count_weight: 0.25
+  rank_weight: 0.25
+  temperature: 1.0
+  thresholds: [0.1, 0.25, 0.5, 0.6, 0.7, 0.725, 0.75, 0.8, 0.9]

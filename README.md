@@ -185,3 +185,63 @@ plots, epoch scores, cutoff curves, overlap counts and the winning
 checkpoint path. Epoch budgets match within each dataset. Expanded epochs
 contain more optimizer batches; `epochs.csv` includes the batch counts.
 Teacher pretraining is an additional, prior training cost.
+
+## Fine-tune and evaluate the partner-count student
+
+The model initializes from the selected word-pair checkpoint. It uses the same
+encoder pass and adds source and target classifiers for 0, 1, 2, or 3+ partners.
+An 11 → 16 → 1 MLP adjusts each base logit using both count distributions,
+the base score, and its gaps to the strongest other visible word in its row and
+column. A singleton axis contributes a zero gap. The final layer starts at zero.
+
+From the repository root in the BinaryAlign environment:
+
+```sh
+bash scripts/train_partner_count.sh
+bash scripts/evaluate_partner_count.sh \
+  --checkpoint ../babeling/artifacts/binaryalign/distilled-expanded/student-epoch-3.ckpt \
+  --checkpoint runs/partner_count_student/training/checkpoints/student-epoch-1.ckpt \
+  --joined --output runs/partner_count_student/comparison.json
+```
+
+Set checkpoint and manifest paths in `configs/partner_count.yml` for your
+machine. Both scripts accept `--config PATH`. The evaluator also accepts
+`--manifest PATH` for a separate annotated set, including natural passages.
+Only prepared manifest entries marked `supervision: gold` are used. Use
+complete word-alignment annotations for those shards. Each training epoch
+saves an optimizer checkpoint and a threshold selected by validation link F1.
+Set `run.resume` to a completed epoch and increase `train.epochs` to continue.
+
+Training combines link BCE, count classification loss, and ranking loss on
+adjusted logits in both directions. Ranking pools all visible reliable negatives
+sharing the endpoint, excluding sure and possible-only partners. Lower
+`temperature` emphasizes the strongest false links. Count loss uses words
+whose opposite sentence is fully visible and whose degree is unambiguous.
+The weights and temperature are configurable starting values.
+
+Evaluation uses each checkpoint's saved threshold. It reports link precision,
+recall and F1, recall of visible sure multi-partner links, exact partner sets by
+endpoint and degree, and count-bin accuracy for count-enabled checkpoints.
+The report includes denominators and visible versus annotated sure links so
+truncation is apparent. Possible-only links are ignored for link metrics.
+Exact-set metrics use the same complete-word mask as count supervision.
+Training-pair matches from the configured gold fine-tuning set are excluded.
+With `--joined`, disjoint triples within each direction form a separate stress
+test with cross-block false-link counts. No test examples tune the cutoff.
+
+### Run the full matched comparison
+
+From the BinaryAlign environment, run `bash scripts/compare_partner_count.sh`.
+The launcher starts the continued-training control and the partner-count student
+from the same selected checkpoint with the same gold batches, seed, encoder and
+head learning rates, and epoch budget. The control uses ordinary link BCE.
+Each arm selects its epoch by highest validation micro link F1 (earliest epoch
+wins a tie). The shipped baseline keeps its original cutoff.
+
+The launcher evaluates all three on the same original test pairs and joined
+triples, excluding pairs present in the configured gold training or validation
+sets. It prints a comparison table and saves `report.md`, `comparison.json`,
+configs, and epoch checkpoints under a fresh `runs/partner-count-comparisons/`
+subdirectory. Allow space for two sets of resumable epoch checkpoints.
+Use `--checkpoint PATH` to select the starting student, `--epochs N` to adjust
+both budgets, or `--output PATH` to name a new experiment directory.

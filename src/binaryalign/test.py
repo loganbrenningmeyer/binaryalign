@@ -59,7 +59,11 @@ def main():
     ckpt = torch.load(ckpt_path, map_location="cpu")
 
     # -- Student checkpoints specify their word-pair head width
-    if ckpt.get("architecture") == "word_pair_student":
+    if ckpt.get("architecture") == "partner_count_student":
+        from binaryalign.training.partner_count import load_model
+
+        model = load_model(ckpt, train_config.model.backbone, tokenizer)
+    elif ckpt.get("architecture") == "word_pair_student":
         backbone = checkpoint_backbone(train_config.model.backbone, tokenizer.vocab_size)
         model = WordPairStudent(backbone, ckpt["projection_dim"])
     else:

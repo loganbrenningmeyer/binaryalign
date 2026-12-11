@@ -87,7 +87,7 @@ class WordPairStudent(nn.Module):
     def device(self):
         return self.head.bias.device
 
-    def forward(self, ids, attention, src_ids, tgt_ids, src_width, tgt_width):
+    def word_vectors(self, ids, attention, src_ids, tgt_ids, src_width, tgt_width):
         outputs = self.backbone(input_ids=ids, attention_mask=attention)
         hidden = outputs.last_hidden_state  # (B, subword tokens, hidden size)
 
@@ -97,12 +97,11 @@ class WordPairStudent(nn.Module):
         source, src_valid = pool_words(hidden, src_ids, src_width)
         target, tgt_valid = pool_words(hidden, tgt_ids, tgt_width)
 
-        # ----------
-        # Score every word pair in one matrix product (B, source words, target words)
-        # ----------
-        logits = self.head(source, target)
+        return source, target, src_valid.unsqueeze(2) & tgt_valid.unsqueeze(1)
 
-        return logits, src_valid.unsqueeze(2) & tgt_valid.unsqueeze(1)
+    def forward(self, *inputs, **kwargs):
+        source, target, valid = self.word_vectors(*inputs, **kwargs)
+        return self.head(source, target), valid
 
     @torch.inference_mode()
     def links(self, tokenizer, source, target, threshold):

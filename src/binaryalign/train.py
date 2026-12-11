@@ -50,6 +50,11 @@ def main():
     config = load_config(args.config)
 
     # -- The optional student trains on full sentence-pair alignment matrices
+    if config.model.get("architecture") == "partner_count_student":
+        from binaryalign.training.partner_count import train_partner_count
+
+        train_partner_count(config)
+        return
     if config.model.get("architecture") == "word_pair_student":
         from binaryalign.training.student import train_student
 
