@@ -1,0 +1,36 @@
+# Running the query-conditioned alignment experiment on WSL
+
+In the existing BinaryAlign checkout and training environment, start with the pilot.
+
+```bash
+git switch main && git pull --ff-only origin main
+bash scripts/query_short.sh
+```
+
+The scripts use the current Python interpreter or the one named by BINARYALIGN_PYTHON. They select CUDA when available. Check the printed device and base path. Use the existing prepared gold manifests under datasets/prepared and the shipped epoch-3 student. The scripts try the expanded sweep, the sibling Babeling distilled-expanded artifact, then the selected path in the previous partner-count comparison. If needed, supply --checkpoint PATH and --data DIRECTORY. The data directory contains train/manifest.json, valid/manifest.json and, for long runs, test/manifest.json. Checkpoints and prepared data stay local. Install matplotlib in the training environment for the PNG.
+
+## Pilot
+
+The pilot samples 1,024 original training pairs with a fixed seed, adds the reverse of each, trains two heads for three epochs with seed 17 and evaluates all overlap-filtered validation pairs in both directions. It never opens the test manifest. The Candide probes are diagnostic examples only. No later run starts automatically.
+
+- **student** is the unmodified checkpoint. The fixed row is the shipped reference. The selected row controls for threshold tuning alone.
+- **pair** uses the same trainable parameter count and bidirectional scoring as the attention model. It adds the candidate key directly in place of a weighted context.
+- **attention** adds a query-specific weighted average of opposite-side values. The two directions share projections. The per-cell feature is tanh(query times value + context + bias), with elementwise multiplication. A zero-initialized linear readout starts both corrections at zero. Transpose the reverse correction, average the two, and add to the frozen student logit.
+
+Each arm sees the same length-bucketed batches in the same shuffled order. The script caches frozen mean-pooled vectors and base logits in host RAM once per split. Only the correction head trains, with AdamW at 0.001 and binary cross-entropy on visible, known cells. Possible-only annotations are masked. Epoch and cutoff selection maximize validation link F1 on the same grid for all trained arms. The separate matched cutoff approximates shipped validation multi-link recall. Check the achieved recall, since matching on validation cannot guarantee equal test recall.
+
+## Review before continuing
+
+Each invocation creates a unique directory under runs/query-conditioned. Inspect summary.md and comparison.png, then results.json for per-direction metrics, counts, error transitions, epoch histories, timing and individual probes. The plot compares the validation-selected and matched operating points to the shipped fixed baseline. The first page of results is a pilot screen. The previous test set has also been inspected repeatedly.
+
+Look for improved complete sets on both sides over **both** the base and pair control. Check whether gains persist at matched recall and whether strict one-to-one, null decisions, F1 or latency deteriorate. Improvements in ordering alone suggest a selection issue. Gains confined to probes or shared equally by the pair control weaken the case for attention. No automatic promotion or production changes occur. These metrics describe raw links, before reader transformations.
+
+## Longer confirmation
+
+```bash
+bash scripts/query_long.sh
+```
+
+The long script starts fresh on all training pairs for eight epochs with seeds 17, 29 and 41. A third arm, **no_context**, drops the additive context entirely. Its key projection is unused. Selected checkpoints are fixed before scoring original and joined test examples. Pass --natural PATH to evaluate a separate fresh gold manifest too. Pair filtering handles exact duplicates in either order across splits. Keep related documents grouped separately when preparing a fresh manifest. Joined block IDs are used only in scoring.
+
+Both scripts accept --epochs, --seeds, --train-pairs, --valid-pairs, --device, --batch-size, --lr, --backbone and --out. Reduce batch size if GPU memory is tight. The saved .pt files contain only the learned correction and metadata. Use restore_query_student(base, path) from binaryalign.models.query_conditioned with the original WordPairStudent base to get the inference model and cutoff dictionary. Use the selected cutoff for the validation winner. The reader service is unchanged.
